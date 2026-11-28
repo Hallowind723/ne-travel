@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="六人广州出发的东北冬季旅行灵感地图，包含十条预设路线、景点收藏与自定义连线。">
+  <title>东北旅行灵感地图</title>
+  
+  <style>
+    :root {
+      --ink: #17324d;
+      --muted: #65788c;
+      --line: #dce8f1;
+      --panel: #ffffff;
+      --wash: #f2f8fc;
+      --blue: #2f6fed;
+      --blue-dark: #1f56c4;
+      --orange: #ed7a2d;
+      --danger: #b84242;
+      --shadow: 0 16px 45px rgba(29, 66, 96, .14);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      color: var(--ink);
+      background: var(--wash);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      overflow: hidden;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(47, 111, 237, .28);
+      outline-offset: 2px;
+    }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    .topbar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 22px;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 1100;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; flex: 0 0 auto;
+      display: grid; place-items: center;
+      border-radius: 13px;
+      color: white; background: linear-gradient(145deg, #69c6e8, #2f6fed);
+      box-shadow: 0 7px 18px rgba(47,111,237,.2);
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand h1 { font-size: 19px; margin: 0; letter-spacing: .02em; }
+    .brand p { font-size: 12px; color: var(--muted); margin: 3px 0 0; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .network-state { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .network-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #43a77b; }
+    .network-state.offline::before { background: #b84242; }
+    .app-shell { height: calc(100vh - 68px); display: flex; position: relative; }
+    .sidebar {
+      width: 370px; flex: 0 0 370px;
+      display: flex; flex-direction: column;
+      background: var(--panel); border-right: 1px solid var(--line);
+      z-index: 900;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .tab-button {
+      border: 0; border-bottom: 3px solid transparent;
+      background: white; padding: 14px 4px 11px;
+      font-size: 13px; color: var(--muted);
+    }
+    .tab-button.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 700; }
+    .sidebar-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+    .panel { padding: 18px; }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .panel-heading h2 { font-size: 19px; margin: 0; }
+    .panel-heading p { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 5px 0 0; }
+    .count-badge { flex: 0 0 auto; padding: 4px 9px; border-radius: 20px; background: #eaf2ff; color: var(--blue); font-size: 12px; font-weight: 700; }
+    .button {
+      border: 1px solid var(--line); border-radius: 10px;
+      background: white; padding: 9px 12px;
+      font-size: 13px; font-weight: 600;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .button:hover { background: #f4f8fc; border-color: #bdd1e1; }
+    .button:active { transform: translateY(1px); }
+    .button.primary { background: var(--blue); color: white; border-color: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    .button.orange { background: var(--orange); color: white; border-color: var(--orange); }
+    .button.danger { color: var(--danger); }
+    .button.small { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
+    .button.icon-only { width: 31px; height: 31px; padding: 0; display: inline-grid; place-items: center; }
+    .button.full { width: 100%; }
+    .button:disabled { cursor: not-allowed; opacity: .55; }
+    .text-button { border: 0; background: transparent; padding: 3px; color: var(--blue); font-size: 12px; }
+    .route-list { display: grid; gap: 10px; margin-top: 12px; }
+    .route-card {
+      width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 13px;
+      background: white; padding: 13px; position: relative;
+    }
+    .route-card:hover { border-color: #aac6ef; background: #f8fbff; }
+    .route-card.active { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(47,111,237,.1); background: #f5f8ff; }
+    .route-card-top { display: flex; gap: 10px; align-items: center; }
+    .route-letter {
+      width: 29px; height: 29px; display: grid; place-items: center; flex: 0 0 auto;
+      background: #eaf2ff; color: var(--blue); border-radius: 9px; font-weight: 800; font-size: 13px;
+    }
+    .route-card strong { font-size: 14px; line-height: 1.45; }
+    .route-days { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .route-card p { margin: 8px 0 0 39px; font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .route-detail {
+      padding: 15px; border-radius: 14px; background: #f2f7ff; border: 1px solid #d8e5fb;
+      margin-bottom: 13px;
+    }
+    .route-detail h3 { margin: 0 0 6px; font-size: 16px; }
+    .route-detail p { font-size: 12px; line-height: 1.65; margin: 8px 0; color: #526a82; }
+    .route-detail strong { color: var(--ink); }
+    .route-detail-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .notice-card { border-radius: 12px; background: #fff8ed; border: 1px solid #f4dfbc; padding: 11px 12px; color: #795728; font-size: 12px; line-height: 1.65; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid #cfdfe9; border-radius: 10px;
+      background: white; color: var(--ink); padding: 10px 11px; font-size: 13px;
+    }
+    .textarea { resize: vertical; min-height: 90px; }
+    .two-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .poi-list { display: grid; gap: 8px; }
+    .poi-row { border: 1px solid var(--line); border-radius: 12px; padding: 11px; background: white; }
+    .poi-row-main { display: flex; gap: 10px; align-items: flex-start; }
+    .category-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: 0 0 auto; background: var(--dot, #2f6fed); }
+    .poi-row-text { min-width: 0; flex: 1; }
+    .poi-row-title { background: none; border: 0; padding: 0; text-align: left; font-size: 13px; font-weight: 700; line-height: 1.45; }
+    .poi-row-title:hover { color: var(--blue); }
+    .poi-row-meta { color: var(--muted); font-size: 11px; margin-top: 4px; line-height: 1.5; }
+    .poi-row-actions { display: flex; gap: 6px; margin-top: 9px; padding-left: 20px; }
+    .empty-state { text-align: center; padding: 40px 18px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .empty-state strong { display: block; color: var(--ink); font-size: 15px; margin-bottom: 5px; }
+    .map-area { flex: 1; min-width: 0; position: relative; background: #dbe9ef; }
+    #map { width: 100%; height: 100%; }
+    .map-search {
+      position: absolute; z-index: 700; top: 14px; left: 14px;
+      width: min(420px, calc(100% - 190px));
+    }
+    .search-form { display: flex; padding: 5px; border-radius: 13px; background: white; box-shadow: var(--shadow); }
+    .search-form .input { border: 0; box-shadow: none; background: transparent; }
+    .search-form .button { flex: 0 0 auto; }
+    .search-results {
+      margin-top: 8px; max-height: 390px; overflow-y: auto;
+      background: white; border-radius: 13px; box-shadow: var(--shadow); padding: 8px;
+    }
+    .search-status { color: var(--muted); font-size: 12px; padding: 8px; line-height: 1.6; }
+    .search-result { padding: 10px; border-bottom: 1px solid #edf2f6; }
+    .search-result:last-child { border-bottom: 0; }
+    .search-result strong { display: block; font-size: 13px; }
+    .search-result p { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 4px 0 8px; }
+    .search-result-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .search-attribution { padding: 8px; font-size: 10px; color: var(--muted); line-height: 1.5; }
+    .map-tools { position: absolute; z-index: 700; right: 14px; top: 14px; display: flex; gap: 7px; }
+    .map-tools .button { box-shadow: 0 5px 20px rgba(29,66,96,.12); }
+    .map-tools .active { background: var(--orange); color: white; border-color: var(--orange); }
+    .map-legend {
+      position: absolute; z-index: 650; left: 14px; bottom: 14px;
+      display: flex; gap: 13px; align-items: center; flex-wrap: wrap;
+      padding: 8px 11px; border-radius: 10px; background: rgba(255,255,255,.94);
+      color: var(--muted); font-size: 11px; box-shadow: 0 4px 18px rgba(29,66,96,.1);
+    }
+    .legend-line { display: inline-block; width: 25px; border-top: 3px solid var(--blue); vertical-align: middle; margin-right: 5px; }
+    .legend-line.custom { border-top-color: var(--orange); border-top-style: dashed; }
+    .map-notice {
+      position: absolute; z-index: 800; left: 50%; bottom: 56px; transform: translateX(-50%);
+      max-width: calc(100% - 28px); padding: 10px 14px; border-radius: 10px;
+      background: #fff7e8; color: #755323; border: 1px solid #efd7ad;
+      font-size: 12px; box-shadow: var(--shadow); text-align: center;
+    }
+    .detail-drawer {
+      position: absolute; z-index: 850; top: 0; right: 0; bottom: 0;
+      width: 410px; max-width: 88%; background: white; box-shadow: -14px 0 40px rgba(29,66,96,.16);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .detail-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .detail-cover, .detail-placeholder {
+      position: relative; width: 100%; aspect-ratio: 16 / 10; display: block;
+      border: 0; border-radius: 0; padding: 0; overflow: hidden; background: #dce9f2;
+    }
+    .detail-cover img, .gallery-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .2s; }
+    .detail-cover:hover img, .gallery-thumb:hover img { transform: scale(1.025); }
+    .detail-cover::after {
+      content: "资料照片 · 点击放大"; position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 34px 18px 13px; color: white; font-size: 11px; text-align: left;
+      background: linear-gradient(transparent, rgba(12,34,50,.72)); pointer-events: none;
+    }
+    .detail-placeholder {
+      display: grid; place-items: center; color: #365b77;
+      background: radial-gradient(circle at 80% 10%, rgba(255,255,255,.8), transparent 38%), linear-gradient(145deg, #e7f3fa, #c4dce9);
+    }
+    .detail-placeholder > div { text-align: center; }
+    .detail-placeholder svg { width: 48px; height: 48px; margin-bottom: 10px; opacity: .72; }
+    .detail-placeholder strong { display: block; font-size: 15px; }
+    .detail-placeholder span { display: block; margin-top: 6px; font-size: 11px; color: #5a7487; }
+    .drawer-close {
+      position: absolute; z-index: 3; top: 12px; right: 12px; font-size: 20px; line-height: 1;
+      color: white; background: rgba(18,42,59,.72); border-color: rgba(255,255,255,.35);
+      box-shadow: 0 3px 12px rgba(0,0,0,.16); backdrop-filter: blur(6px);
+    }
+    .drawer-close:hover { background: rgba(18,42,59,.9); border-color: white; }
+    .detail-heading { padding: 18px 20px 0; }
+    .detail-kicker { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .08em; margin: 0 0 7px; }
+    .detail-drawer h2 { font-size: 25px; line-height: 1.3; margin: 0 0 7px; }
+    .detail-location { color: var(--muted); font-size: 12px; }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+    .tag { padding: 4px 8px; background: #eef4f9; border-radius: 7px; color: #536a7e; font-size: 11px; }
+    .tag.favorite-tag { color: #865d13; background: #fff2cf; }
+    .detail-lead { margin: 14px 0 0; padding-left: 11px; border-left: 3px solid #81b9ef; color: #2f4b62; font-size: 14px; line-height: 1.8; }
+    .detail-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 15px 20px 0; }
+    .gallery-figure { min-width: 0; margin: 0; }
+    .gallery-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; border: 0; border-radius: 10px; background: #e6eef4; }
+    .gallery-figure figcaption { margin-top: 5px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .detail-photo-note { margin: 8px 20px 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .detail-section { margin: 0 20px; border-top: 1px solid #edf2f6; padding: 18px 0; }
+    .detail-section:first-child { border-top: 0; }
+    .detail-section h3 { display: flex; align-items: center; gap: 7px; font-size: 14px; margin: 0 0 10px; }
+    .detail-section h3::before { content: ""; width: 4px; height: 15px; border-radius: 4px; background: #79aef0; }
+    .detail-section p { color: #566c80; font-size: 13px; line-height: 1.85; margin: 0; white-space: pre-wrap; }
+    .detail-story p + p { margin-top: 10px; }
+    .experience-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 13px; }
+    .experience-list li { display: grid; grid-template-columns: 29px 1fr; gap: 10px; }
+    .experience-number { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; background: #eaf2ff; color: var(--blue); font-size: 11px; font-weight: 800; }
+    .experience-list strong { display: block; font-size: 13px; line-height: 1.5; margin: 3px 0; }
+    .experience-list p { font-size: 12px; line-height: 1.7; }
+    .audience-card { margin-top: 14px; padding: 11px 12px; border-radius: 11px; background: #f2f7fb; }
+    .audience-card strong { display: block; margin-bottom: 4px; font-size: 11px; color: #405d74; }
+    .audience-card p { font-size: 12px; line-height: 1.7; }
+    .detail-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .detail-info-card { min-width: 0; margin: 0; padding: 11px; border: 1px solid #e4edf4; border-radius: 11px; background: #f8fbfd; }
+    .detail-info-card dt { color: var(--muted); font-size: 11px; }
+    .detail-info-card dd { margin: 5px 0 0; color: #29475f; font-size: 12px; font-weight: 700; line-height: 1.65; }
+    .reference-note { margin-top: 10px !important; color: var(--muted) !important; font-size: 11px !important; line-height: 1.7 !important; }
+    .detail-official { margin-top: 11px; }
+    .detail-warning { margin: 0 14px; padding: 15px 12px; border: 1px solid #f0dfc2; border-radius: 13px; background: #fff9f0; }
+    .detail-warning h3 { color: #795728; }
+    .detail-warning h3::before { background: #dda24e; }
+    .detail-warning ul { margin: 0; padding-left: 18px; color: #755c38; font-size: 12px; line-height: 1.75; }
+    .detail-warning li + li { margin-top: 6px; }
+    .related-pois { display: grid; gap: 7px; }
+    .related-poi { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 11px; border: 1px solid #e1ebf2; border-radius: 10px; background: white; text-align: left; }
+    .related-poi:hover { border-color: #a9c5e9; background: #f6faff; }
+    .related-poi strong { display: block; font-size: 12px; }
+    .related-poi span { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .related-poi::after { content: "→"; flex: 0 0 auto; color: var(--blue); }
+    .related-routes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .related-routes .button { padding: 5px 9px; }
+    .detail-sources { margin: 0 20px; border-top: 1px solid #edf2f6; padding: 15px 0 20px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .detail-sources summary { cursor: pointer; color: #49657c; font-weight: 700; }
+    .detail-sources ul { margin: 10px 0; padding-left: 18px; }
+    .detail-sources li + li { margin-top: 5px; }
+    .detail-sources a { color: var(--blue); text-decoration: none; }
+    .detail-sources a:hover { text-decoration: underline; }
+    .detail-sources .image-credits { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #dde7ee; }
+    .detail-footer { flex: 0 0 auto; padding: 12px 20px; border-top: 1px solid var(--line); background: rgba(255,255,255,.98); box-shadow: 0 -8px 20px rgba(29,66,96,.07); }
+    .detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+    .detail-secondary { display: flex; justify-content: center; gap: 18px; margin-top: 8px; }
+    .image-unavailable { display: grid !important; place-items: center; background: #e7eef3 !important; }
+    .image-unavailable::before { content: "图片暂不可用"; color: var(--muted); font-size: 12px; }
+    .image-unavailable::after { display: none; }
+    .gallery-dialog { width: min(940px, calc(100% - 28px)); max-height: 92vh; padding: 0; background: #12293b; color: white; overflow: hidden; }
+    .gallery-dialog::backdrop { background: rgba(7,22,34,.82); }
+    .gallery-stage { position: relative; min-height: 240px; display: grid; place-items: center; background: #0c1e2c; }
+    .gallery-stage img { display: block; width: 100%; max-height: 72vh; object-fit: contain; }
+    .gallery-close { position: absolute; z-index: 2; top: 12px; right: 12px; color: white; background: rgba(10,28,42,.78); border-color: rgba(255,255,255,.3); }
+    .gallery-error { padding: 70px 20px; text-align: center; color: #d6e1e9; }
+    .gallery-caption { margin: 0; padding: 15px 18px 5px; font-size: 14px; line-height: 1.6; }
+    .gallery-controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 18px; }
+    .gallery-controls .button { color: white; background: #1e3b50; border-color: #39566c; }
+    .gallery-controls .button:last-child { justify-self: end; }
+    .gallery-controls .button:disabled { opacity: .35; }
+    .gallery-count { color: #c0d0dc; font-size: 12px; }
+    .gallery-credit { margin: 0; padding: 0 18px 16px; color: #aebfcc; font-size: 11px; line-height: 1.6; }
+    .gallery-credit a { color: #b9d7ff; }
+    .custom-stop {
+      display: grid; grid-template-columns: 30px 1fr auto; gap: 9px; align-items: center;
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 8px;
+    }
+    .stop-number { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: #fff0e4; color: #b55517; font-size: 12px; font-weight: 800; }
+    .stop-name { font-size: 13px; font-weight: 700; }
+    .stop-meta { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .stop-controls { display: flex; gap: 4px; }
+    .custom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--line); }
+    .custom-actions .wide { grid-column: 1 / -1; }
+    .share-note { color: var(--muted); font-size: 11px; line-height: 1.65; margin-top: 12px; }
+    .poi-div-icon { background: transparent; border: 0; }
+    .marker-pin {
+      display: block; width: 22px; height: 22px;
+      border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+      background: var(--marker-color, #2f6fed); border: 2px solid white;
+      box-shadow: 0 2px 8px rgba(20,47,70,.35); position: relative;
+    }
+    .marker-pin::after { content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: white; left: 6px; top: 6px; }
+    .marker-pin.hub { width: 26px; height: 26px; border-width: 3px; }
+    .marker-pin.hub::after { left: 7px; top: 7px; }
+    .marker-pin.is-favorite { box-shadow: 0 0 0 4px #ffd36c, 0 2px 8px rgba(20,47,70,.35); }
+    .marker-pin.is-dimmed { opacity: .22; filter: grayscale(.5); }
+    .order-icon { background: transparent; border: 0; }
+    .order-badge {
+      display: grid; place-items: center; width: 25px; height: 25px;
+      border-radius: 50%; color: white; background: var(--blue); border: 2px solid white;
+      box-shadow: 0 2px 7px rgba(20,47,70,.35); font-size: 11px; font-weight: 800;
+    }
+    .order-badge.custom { background: var(--orange); }
+    dialog {
+      width: min(500px, calc(100% - 32px)); max-height: 88vh; overflow-y: auto;
+      border: 0; border-radius: 18px; padding: 22px; color: var(--ink); box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: rgba(15,37,55,.42); backdrop-filter: blur(2px); }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+    .dialog-head h2 { margin: 0; font-size: 20px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .help-content { color: #526a80; font-size: 13px; line-height: 1.8; }
+    .help-content h3 { color: var(--ink); font-size: 14px; margin: 18px 0 5px; }
+    .help-content p { margin: 6px 0; }
+    .help-content a { color: var(--blue); }
+    .toast {
+      position: fixed; z-index: 3000; left: 50%; bottom: 25px; transform: translate(-50%, 15px);
+      background: #18364e; color: white; padding: 11px 17px; border-radius: 11px;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; max-width: calc(100% - 30px); text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .mobile-menu { display: none; }
+    .mobile-backdrop { display: none; }
+    .amap-container { font-family: inherit; }
+    .map-zoom {
+      position: absolute; z-index: 700; right: 14px; bottom: 55px;
+      display: flex; flex-direction: column; overflow: hidden;
+      border: 1px solid var(--line); border-radius: 10px; background: white;
+      box-shadow: 0 5px 20px rgba(29,66,96,.14);
+    }
+    .map-zoom button { width: 34px; height: 34px; border: 0; background: white; font-size: 20px; }
+    .map-zoom button + button { border-top: 1px solid var(--line); }
+    .map-zoom button:hover { background: #f2f7fc; }
+    @media (max-width: 900px) {
+      .sidebar { width: 330px; flex-basis: 330px; }
+      .map-search { width: min(360px, calc(100% - 160px)); }
+      .map-tools { flex-direction: column; }
+    }
+    @media (max-width: 700px) {
+      .topbar { height: 58px; padding: 0 12px; }
+      .brand-mark { width: 33px; height: 33px; border-radius: 11px; }
+      .brand h1 { font-size: 16px; }
+      .brand p, .network-state { display: none; }
+      .top-actions .button { padding: 7px 9px; font-size: 12px; }
+      .app-shell { height: calc(100vh - 58px); }
+      .mobile-menu { display: inline-flex; }
+      .sidebar {
+        position: absolute; left: 0; top: 0; bottom: 0; width: min(355px, 91vw);
+        transform: translateX(-105%); transition: transform .2s; box-shadow: var(--shadow);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-backdrop { display: block; position: absolute; inset: 0; z-index: 850; background: rgba(15,37,55,.3); border: 0; }
+      .map-search { top: 9px; left: 9px; width: calc(100% - 18px); }
+      .search-form .button { padding: 8px 10px; }
+      .map-tools { top: 70px; right: 9px; }
+      .map-tools .button { font-size: 11px; padding: 7px 9px; }
+      .map-legend { left: 9px; bottom: 9px; max-width: calc(100% - 90px); gap: 8px; font-size: 10px; }
+      .detail-drawer { top: auto; width: 100%; max-width: none; height: 82%; border-radius: 18px 18px 0 0; }
+      .detail-cover, .detail-placeholder { aspect-ratio: 16 / 9; }
+      .detail-heading { padding: 16px 18px 0; }
+      .detail-drawer h2 { font-size: 23px; }
+      .detail-gallery, .detail-section, .detail-sources { margin-left: 18px; margin-right: 18px; }
+      .detail-photo-note { margin-left: 18px; margin-right: 18px; }
+      .detail-footer { padding: 11px 18px calc(11px + env(safe-area-inset-bottom)); }
+      .gallery-dialog { width: calc(100% - 16px); }
+      .gallery-stage img { max-height: 66vh; }
+      .search-results { max-height: 43vh; }
+      .map-zoom { right: 9px; bottom: 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v20M4.2 6.5l15.6 11M4.2 17.5l15.6-11M8.5 4.2 12 7l3.5-2.8M8.5 19.8 12 17l3.5 2.8M3 10.2 7.2 12 3 13.8M21 10.2 16.8 12l4.2 1.8"/></svg>
+      </div>
+      <div><h1>东北旅行灵感地图</h1><p>六人同行 · 2027冬季 · 从广州出发</p></div>
+    </div>
+    <div class="top-actions">
+      <span id="networkState" class="network-state">在线</span>
+      <button id="helpBtn" class="button">使用说明</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="旅行规划面板">
+      <nav class="tabs" role="tablist" aria-label="功能切换">
+        <button class="tab-button active" data-tab="routes" role="tab" aria-selected="true">预设路线</button>
+        <button class="tab-button" data-tab="pois" role="tab" aria-selected="false">全部景点</button>
+        <button class="tab-button" data-tab="favorites" role="tab" aria-selected="false">收藏</button>
+        <button class="tab-button" data-tab="custom" role="tab" aria-selected="false">我的路线</button>
+      </nav>
+      <div class="sidebar-body">
+        <section id="panel-routes" class="panel" role="tabpanel">
+          <div class="panel-heading"><div><h2>十条路线，保留可能</h2><p>选择一条，在地图上查看参考顺序。</p></div><span class="count-badge">A—J</span></div>
+          <button id="overviewBtn" class="button full">查看全部兴趣点</button>
+          <div id="routeDetail" hidden></div>
+          <div id="routeList" class="route-list"></div>
+        </section>
+        <section id="panel-pois" class="panel" role="tabpanel" hidden>
+          <div class="panel-heading"><div><h2>全部景点</h2><p>放大地图，可看到同一城市更多标记。</p></div><span id="poiCount" class="count-badge"></span></div>
+          <div class="field"><label for="poiFilter">筛选已收录地点</label><input id="poiFilter" class="input" type="search" placeholder="输入景点或城市名称"></div>
+          <div class="field"><label for="categoryFilter">按类型筛选</label><select id="categoryFilter" class="select"><option value="all">全部类型</option></select></div>
+          <div id="poiList" class="poi-list"></div>
+        </section>
+        <section id="panel-favorites" class="panel" role="tabpanel" hidden>
+          <div class="panel-heading"><div><h2>我的收藏</h2><p>先留下心动地点，再慢慢安排顺序。</p></div><span id="favCount" class="count-badge"></span></div>
+          <div id="favoriteList" class="poi-list"></div>
+        </section>
+        <section id="panel-custom" class="panel" role="tabpanel" hidden>
+          <div class="panel-heading"><div><h2>我的路线</h2><p>按兴趣连线，不做现实交通计算。</p></div><span id="customCount" class="count-badge"></span></div>
+          <div class="notice-card">这只是想法草图：不考虑道路、交通方式、时间、开放情况或费用。同一地点可以重复加入。</div>
+          <div id="customStopList" style="margin-top:14px"></div>
+          <div class="custom-actions">
+            <button id="copyRouteBtn" class="button wide">复制文字行程</button>
+            <button id="exportBtn" class="button">导出备份</button>
+            <button id="importBtn" class="button">导入备份</button>
+            <button id="clearRouteBtn" class="button danger wide">清空我的路线</button>
+          </div>
+          <p class="share-note">收藏与路线会自动保存在当前浏览器。发给朋友时，请导出备份文件；朋友在自己的页面里导入即可。</p>
+        </section>
+      </div>
+    </aside>
+    <button id="mobileBackdrop" class="mobile-backdrop" aria-label="关闭侧栏" hidden></button>
+
+    <main class="map-area">
+      <div id="map" aria-label="东北旅行互动地图"></div>
+      <div class="map-search">
+        <form id="searchForm" class="search-form">
+          <input id="searchInput" class="input" type="search" autocomplete="off" placeholder="搜索新地名，例如：漠河、长白山" aria-label="搜索新的地图地点">
+          <button id="searchSubmit" class="button primary" type="submit">地名搜索</button>
+        </form>
+        <div id="searchResults" class="search-results" hidden></div>
+      </div>
+      <div class="map-tools">
+        <button id="mobileMenuBtn" class="button mobile-menu">路线与景点</button>
+        <button id="fitAllBtn" class="button">查看全部</button>
+        <button id="addPointModeBtn" class="button">点击地图新增</button>
+      </div>
+      <div class="map-legend" aria-label="图例">
+        <span><i class="legend-line"></i>预设参考路线</span>
+        <span><i class="legend-line custom"></i>我的灵感路线</span>
+      </div>
+      <div class="map-zoom" aria-label="地图缩放"><button id="zoomInBtn" aria-label="放大地图">+</button><button id="zoomOutBtn" aria-label="缩小地图">−</button></div>
+      <div id="mapNotice" class="map-notice" role="status">正在加载高德地图…</div>
+      <section id="detailDrawer" class="detail-drawer" aria-label="地点详情" hidden></section>
+    </main>
+  </div>
+
+  <dialog id="galleryDialog" class="gallery-dialog" aria-label="兴趣点图片大图">
+    <div class="gallery-stage">
+      <button type="button" class="button icon-only gallery-close" data-gallery-action="close" aria-label="关闭大图">×</button>
+      <img id="galleryImage" data-poi-image alt="">
+      <div id="galleryError" class="gallery-error" hidden>这张图片暂时无法显示，可切换其他图片或稍后再试。</div>
+    </div>
+    <p id="galleryCaption" class="gallery-caption"></p>
+    <div class="gallery-controls">
+      <button type="button" class="button small" data-gallery-action="previous">← 上一张</button>
+      <span id="galleryCount" class="gallery-count"></span>
+      <button type="button" class="button small" data-gallery-action="next">下一张 →</button>
+    </div>
+    <p id="galleryCredit" class="gallery-credit"></p>
+  </dialog>
+
+  <dialog id="pointEditorDialog">
+    <form id="pointEditorForm" method="dialog">
+      <div class="dialog-head"><h2 id="editorTitle">新增兴趣点</h2><button type="button" class="button icon-only" data-close-dialog="pointEditorDialog" aria-label="关闭">×</button></div>
+      <input id="editorPoiId" type="hidden">
+      <div class="field"><label for="editorName">地点名称</label><input id="editorName" class="input" maxlength="100" required placeholder="给这个地点起个名字"></div>
+      <div class="two-fields">
+        <div class="field"><label for="editorCategory">类型</label><select id="editorCategory" class="select"></select></div>
+        <div class="field"><label for="editorCity">所在城市</label><input id="editorCity" class="input" maxlength="80" placeholder="可选"></div>
+      </div>
+      <div class="two-fields">
+        <div class="field"><label>纬度</label><input id="editorLat" class="input" readonly></div>
+        <div class="field"><label>经度</label><input id="editorLng" class="input" readonly></div>
+      </div>
+      <div class="field"><label for="editorNote">备注</label><textarea id="editorNote" class="textarea" maxlength="1000" placeholder="为什么感兴趣、想和谁去、想体验什么…"></textarea></div>
+      <div class="dialog-actions"><button type="button" class="button" data-close-dialog="pointEditorDialog">取消</button><button id="editorSaveBtn" type="submit" class="button primary">保存兴趣点</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog">
+    <div class="dialog-head"><h2>怎么用这张地图</h2><button class="button icon-only" data-close-dialog="helpDialog" aria-label="关闭">×</button></div>
+    <div class="help-content">
+      <h3>1. 看十条预设路线</h3><p>在“预设路线”中选择A—J任意方案。编号表示参考顺序，蓝色连线只是示意，不是道路导航。</p>
+      <h3>2. 收藏与新增地点</h3><p>点击景点标记可查看详情并收藏。也能搜索新地名，或点击“点击地图新增”后选择任意位置。搜索由用户主动提交，请勿输入个人或敏感信息。</p>
+      <h3>3. 连成自己的想法</h3><p>把地点加入“我的路线”，再调整顺序。橙色虚线不考虑真实交通、时间、开放情况或费用，同一地点可重复加入。</p>
+      <h3>4. 保存与分享</h3><p>数据自动保存在当前浏览器。换电脑或发给朋友时，请导出JSON备份，再由对方导入；也可以直接复制文字行程。</p>
+      <h3>需要注意</h3><p>本地图使用高德地图 JS API 2.0，需要联网加载国内底图和POI搜索。服务异常时仍可查看路线文字，并可点击地图手动新增。预设兴趣点已按高德POI及实际地图复核，景区、村落等区域型地点采用代表点，仍不用于精确导航；冬季开放、天气与交通仍需另行核实。</p>
+      <p>地图与搜索服务由 <a href="https://lbs.amap.com/api/javascript-api-v2/summary" target="_blank" rel="noopener">高德地图 JS API</a> 提供，请保留地图内的官方标识与版权信息。</p>
+    </div>
+  </dialog>
+
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window._AMapSecurityConfig = { securityJsCode: "0cc50824c9afdd563ef36db461717d31" };
+  </script>
+  <script src="https://webapi.amap.com/maps?v=2.0&key=7ed5164df6ec6307317bd32df288e6de"></script>
+  <script src="poi-details.js"></script>
+  <script src="poi-images.js"></script>
+  <script>
+    "use strict";
+
+    const CONFIG = {
+      storageKey: "northeast-travel-idea-map-v1",
+      exportVersion: 1,
+      initialCenter: [45.5, 126.7],
+      initialZoom: 5
+    };
+
+    const CATEGORIES = {
+      city: { label: "城市节点", color: "#46647c" },
+      ice: { label: "冰雪景观", color: "#168dcc" },
+      history: { label: "建筑历史", color: "#8b67b8" },
+      nature: { label: "自然风光", color: "#319273" },
+      ski: { label: "滑雪度假", color: "#e05d76" },
+      food: { label: "美食生活", color: "#d89a25" },
+      custom: { label: "我的地点", color: "#7b61c9" }
+    };
+
+    const ROUTES = [
+      { id: "A", name: "哈尔滨一地经典游", days: "4～6天", summary: "冰雪、建筑与美食，节奏最轻松。", stopIds: ["harbin", "sun-island", "ice-world", "central-street", "chinese-baroque"], transport: "广州直飞或中转；市内地铁、步行、网约车，近郊可包车。", tradeoff: "少换酒店，但没有雪乡、雪山或极北风光。" },
+      { id: "B", name: "哈尔滨＋亚布力滑雪线", days: "5～6天", summary: "城市经典体验之外，加入新手滑雪。", stopIds: ["harbin", "yabuli", "harbin"], transport: "火车至亚布力西站＋度假区接驳，也可旅游巴士或合规包车。", tradeoff: "适合滑雪新手；雪票、装备、教练需分别安排。" },
+      { id: "C", name: "哈尔滨＋雪乡雪景线", days: "5～7天", summary: "城市冰雪与厚雪村落组合。", stopIds: ["harbin", "snow-town", "harbin"], transport: "季节性旅游车、经亚布力中转或六人合规包车。", tradeoff: "雪景突出，但陆路接驳较多，住宿与消费需筛选。" },
+      { id: "D", name: "哈尔滨＋亚布力＋雪乡", days: "6～8天", summary: "城市、滑雪、雪乡三项经典组合。", stopIds: ["harbin", "yabuli", "snow-town", "harbin"], transport: "哈尔滨—亚布力火车＋接驳；其余段落比较旅游车与包车。", tradeoff: "内容完整，但换宿与转场更多，不宜过度压缩。" },
+      { id: "E", name: "哈尔滨＋雪乡＋镜泊湖＋牡丹江", days: "7～9天", summary: "雪乡之外，增加冰瀑与湖泊景观。", stopIds: ["harbin", "snow-town", "jingpo-lake", "mudanjiang", "harbin"], transport: "各段比较季节车与包车；牡丹江—哈尔滨可乘火车。", tradeoff: "景观丰富，冬季接驳与冬捕等活动需另行核实。" },
+      { id: "F", name: "哈尔滨＋漠河极北线", days: "7～9天", summary: "极北地理、雪原与边境村落。", stopIds: ["harbin", "mohe", "arctic-village", "beihong-village", "longjiang-bay", "mohe", "harbin"], transport: "哈尔滨—漠河比较卧铺与飞机；当地比较正规小团或包车。", tradeoff: "辨识度高，但长途交通占用多，极寒负荷较高。" },
+      { id: "G", name: "哈尔滨＋齐齐哈尔＋五大连池", days: "6～8天", summary: "湿地、丹顶鹤、火山地貌与地方美食。", stopIds: ["harbin", "qiqihar", "zhalung", "wudalianchi", "harbin"], transport: "哈尔滨—齐齐哈尔火车；后续比较旅游车或合规包车。", tradeoff: "相对小众，冬季动物观赏与开放区域存在变量。" },
+      { id: "H", name: "哈尔滨＋长春＋吉林雾凇线", days: "6～8天", summary: "城市历史与依赖天气的雾凇景观。", stopIds: ["harbin", "changchun", "jilin-city", "rime-island", "changchun"], transport: "城市间铁路，郊区接当地车辆；可比较长春异地返程。", tradeoff: "城市与自然兼顾，但雾凇不保证出现。" },
+      { id: "I", name: "哈尔滨＋长白山雪山度假线", days: "7～10天", summary: "天池、雪山、温泉与滑雪度假。", stopIds: ["harbin", "erdaobaihe", "changbai-north", "changbai-resort", "changchun"], transport: "火车＋当地接驳，或飞长白山机场；按住宿区域设计。", tradeoff: "内容丰富，路程、费用和天气变量较大。" },
+      { id: "J", name: "哈尔滨＋长春＋沈阳文化线", days: "6～8天", summary: "三城铁路串联，聚焦历史、建筑与美食。", stopIds: ["harbin", "changchun", "shenyang"], transport: "城市间优先铁路；可考虑哈尔滨进、沈阳出。", tradeoff: "交通便利，但自然冰雪景观相对较少。" }
+    ];
+
+    const POIS = [
+  {
+    "id": "harbin",
+    "name": "哈尔滨",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.802981,
+    "lng": 126.53505,
+    "category": "city",
+    "kind": "hub",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "十条路线共同的起点，兼具俄式建筑、冰雪景观与东北城市生活。",
+    "highlights": "中央大街、圣索菲亚教堂、冰雪大世界、雪博会、早市与东北菜。",
+    "transport": "广州飞哈尔滨；市区地铁、步行与网约车结合。",
+    "note": "冰雪项目受当季天气和运营影响，市区与远郊不要过度排在同一天。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "ice-world",
+    "name": "哈尔滨冰雪大世界",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.775823,
+    "lng": 126.566328,
+    "category": "ice",
+    "kind": "attraction",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "以大型冰建、夜间灯光和冰雪娱乐项目为核心的冬季目的地。",
+    "highlights": "日间冰雕细节、亮灯夜景与当季冰雪项目。",
+    "transport": "市区可乘地铁及合规网约车，散场高峰需预留时间。",
+    "note": "开园日期、营业时间和内部项目预约均以当季官方公告为准。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "sun-island",
+    "name": "太阳岛雪博会",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.786293,
+    "lng": 126.591821,
+    "category": "ice",
+    "kind": "attraction",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "以雪雕艺术为主的冬季园区，适合安排日间观赏。",
+    "highlights": "雪雕、太阳岛冬季景观，可与冰雪大世界分时段组合。",
+    "transport": "与冰雪大世界同片区，可组合地铁、步行与短途车辆。",
+    "note": "雪雕呈现和园区开放受天气影响，避免长时间连续户外停留。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "central-street",
+    "name": "中央大街",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.774835,
+    "lng": 126.617682,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "哈尔滨代表性历史街区，适合慢走、建筑摄影与城市美食。",
+    "highlights": "历史建筑、街区夜景、俄式风味与本地小吃。",
+    "transport": "地铁与步行结合，可连接索菲亚教堂和防洪纪念塔。",
+    "note": "冬季石板路可能湿滑，穿防滑鞋并预留室内取暖时间。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "sophia",
+    "name": "圣索菲亚教堂",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.770125,
+    "lng": 126.627215,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "哈尔滨城市天际线中的标志性历史建筑。",
+    "highlights": "建筑外观、广场拍照、周边历史街区。",
+    "transport": "与中央大街片区步行串联。",
+    "note": "内部是否开放及参观安排以当日公告为准，外观游览不受固定行程限制。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "flood-monument",
+    "name": "防洪纪念塔",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.780654,
+    "lng": 126.617203,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "中央大街北端的城市纪念空间，可与松花江畔一起游览。",
+    "highlights": "城市历史、江畔散步与沿线建筑。",
+    "transport": "沿中央大街步行可达。",
+    "note": "不自行进入江面冰层，只走开放且有管理的安全区域。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "chinese-baroque",
+    "name": "中华巴洛克历史文化街区",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.781791,
+    "lng": 126.640729,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "融合中式院落与西式立面细节的道外历史街区。",
+    "highlights": "街区建筑、道外美食与慢节奏城市漫步。",
+    "transport": "市区车辆或公共交通前往，适合单独安排半天。",
+    "note": "部分院落与店铺开放情况不同，以现场管理为准。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "harbin-museum",
+    "name": "哈尔滨博物馆",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.774276,
+    "lng": 126.625528,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "了解哈尔滨城市历史的室内目的地，也适合作为严寒天气的调剂。",
+    "highlights": "城市历史、馆藏展览与室内休息。",
+    "transport": "可纳入道里历史街区线路。",
+    "note": "开放日、预约及展厅安排需提前核实。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "songhua",
+    "name": "松花江畔",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.783582,
+    "lng": 126.625762,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "哈尔滨城市与冬季江景相遇的开放空间。",
+    "highlights": "江畔散步、城市天际线与正式开放的冬季活动。",
+    "transport": "与中央大街、防洪纪念塔步行串联。",
+    "note": "冰层状况不可凭外观判断，不进入非开放区域。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "volga",
+    "name": "伏尔加庄园",
+    "city": "哈尔滨市近郊",
+    "province": "黑龙江省",
+    "lat": 45.671175,
+    "lng": 126.89955,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "A"
+    ],
+    "summary": "以俄式建筑和园林雪景为特点的近郊目的地。",
+    "highlights": "建筑摄影、雪地园林与半日至一日近郊体验。",
+    "transport": "比较景区交通、网约车与六人合规包车。",
+    "note": "郊区往返需留足时间，不把它与多个远途景点硬塞在同一天。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "hongzhuan",
+    "name": "红专街早市",
+    "city": "哈尔滨市",
+    "province": "黑龙江省",
+    "lat": 45.771767,
+    "lng": 126.612725,
+    "category": "food",
+    "kind": "attraction",
+    "routes": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "summary": "感受本地早餐与市井生活的热门早市选择。",
+    "highlights": "东北早餐、市场氛围与城市烟火气。",
+    "transport": "与道里历史街区结合，适合早晨前往。",
+    "note": "出摊受天气等影响，若不适合早起可换普通早餐，不必强行打卡。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "yabuli",
+    "name": "亚布力滑雪旅游度假区",
+    "city": "尚志市亚布力",
+    "province": "黑龙江省",
+    "lat": 44.772421,
+    "lng": 128.459895,
+    "category": "ski",
+    "kind": "hub",
+    "routes": [
+      "B",
+      "D"
+    ],
+    "summary": "哈尔滨周边经典滑雪方向，可在多个雪场与度假住宿中继续选择。",
+    "highlights": "新手教学、双板体验、度假区雪原风光。",
+    "transport": "火车至亚布力西站后接度假区车辆，也可比较旅游巴士与包车。",
+    "note": "雪票、装备、头盔、教练与索道不天然一价全含，需逐项确认。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "yabuli-sun",
+    "name": "亚布力阳光度假村",
+    "city": "尚志市亚布力",
+    "province": "黑龙江省",
+    "lat": 44.782284,
+    "lng": 128.45146,
+    "category": "ski",
+    "kind": "attraction",
+    "routes": [
+      "B",
+      "D"
+    ],
+    "summary": "可作为新手滑雪询价与住宿接驳比较的候选度假村。",
+    "highlights": "初级雪道、滑雪教学与度假区住宿。",
+    "transport": "亚布力西站往返度假村需另安排接驳。",
+    "note": "具体雪道、教练配比和收费明细以官方当季答复为准。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "snow-town",
+    "name": "中国雪乡",
+    "city": "海林市双峰林场",
+    "province": "黑龙江省",
+    "lat": 44.333,
+    "lng": 128.192,
+    "category": "nature",
+    "kind": "hub",
+    "routes": [
+      "C",
+      "D",
+      "E"
+    ],
+    "summary": "以厚雪村落和冬季夜景闻名的目的地，可与亚布力或镜泊湖组合。",
+    "highlights": "村落雪景、夜景与周边冬季体验。",
+    "transport": "季节性旅游车、经亚布力中转或合规包车。",
+    "note": "住宿、消费与冬季道路条件需要提前筛选，不只看宣传照片。",
+    "coordSystem": "wgs84",
+    "coordSource": "original-cross-checked"
+  },
+  {
+    "id": "xueyun-street",
+    "name": "雪韵大街",
+    "city": "海林市雪乡",
+    "province": "黑龙江省",
+    "lat": 44.334,
+    "lng": 128.195,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "C",
+      "D",
+      "E"
+    ],
+    "summary": "雪乡内适合散步、观景和拍摄村落氛围的主要街区。",
+    "highlights": "雪屋、街景和夜间灯光。",
+    "transport": "通常纳入雪乡住宿后的步行游览。",
+    "note": "冬季游客较多，拍摄与活动服从现场管理。",
+    "coordSystem": "wgs84",
+    "coordSource": "original-cross-checked"
+  },
+  {
+    "id": "jingpo-lake",
+    "name": "镜泊湖",
+    "city": "宁安市",
+    "province": "黑龙江省",
+    "lat": 44.063163,
+    "lng": 128.951244,
+    "category": "nature",
+    "kind": "hub",
+    "routes": [
+      "E"
+    ],
+    "summary": "火山堰塞湖与冬季冰雪景观目的地，可接雪乡和牡丹江。",
+    "highlights": "湖泊、冰瀑与周边自然景观。",
+    "transport": "比较雪乡、牡丹江之间的季节车与合规包车。",
+    "note": "冬季开放区域、冰面安全和活动安排以景区公告为准。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "diaoshuilou",
+    "name": "吊水楼瀑布",
+    "city": "宁安市镜泊湖",
+    "province": "黑龙江省",
+    "lat": 44.056441,
+    "lng": 128.948883,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "E"
+    ],
+    "summary": "镜泊湖代表性景观，冬季冰瀑具有较强季节性。",
+    "highlights": "冰瀑、峡谷与镜泊湖周边风光。",
+    "transport": "纳入镜泊湖景区接驳。",
+    "note": "冰瀑与冬捕等不能提前视为必然可见，须核实当年情况。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "mudanjiang",
+    "name": "牡丹江",
+    "city": "牡丹江市",
+    "province": "黑龙江省",
+    "lat": 44.551486,
+    "lng": 129.632928,
+    "category": "city",
+    "kind": "hub",
+    "routes": [
+      "E"
+    ],
+    "summary": "镜泊湖方向的城市休整与铁路衔接节点。",
+    "highlights": "城市美食、休整与返程交通衔接。",
+    "transport": "可比较牡丹江—哈尔滨铁路以及当地车辆。",
+    "note": "更适合作为线路节点，不必为了打卡而塞入过多市区景点。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "mohe",
+    "name": "漠河",
+    "city": "漠河市",
+    "province": "黑龙江省",
+    "lat": 52.972465,
+    "lng": 122.539313,
+    "category": "city",
+    "kind": "hub",
+    "routes": [
+      "F"
+    ],
+    "summary": "极北旅行的交通与补给节点，连接多个分散的村落和自然景观。",
+    "highlights": "极寒城市、雪原与极北地理体验。",
+    "transport": "哈尔滨—漠河比较卧铺与飞机；当地小团或合规包车。",
+    "note": "极寒与长距离交通负荷较高，需为天气和班次变化留缓冲。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "arctic-village",
+    "name": "北极村",
+    "city": "漠河市",
+    "province": "黑龙江省",
+    "lat": 53.484477,
+    "lng": 122.357516,
+    "category": "nature",
+    "kind": "hub",
+    "routes": [
+      "F"
+    ],
+    "summary": "以“找北”和边境村落体验为主的漠河经典目的地。",
+    "highlights": "极北地标、村落雪景与界江氛围。",
+    "transport": "从漠河市区接当地小团或包车。",
+    "note": "冬季户外时间需量力而行，交通与住宿提前确认。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "beihong-village",
+    "name": "北红村",
+    "city": "漠河市",
+    "province": "黑龙江省",
+    "lat": 53.502823,
+    "lng": 123.070453,
+    "category": "nature",
+    "kind": "hub",
+    "routes": [
+      "F"
+    ],
+    "summary": "相对原始的极北村落体验，可与周边江湾景观组合。",
+    "highlights": "村落、雪原与安静的边境氛围。",
+    "transport": "漠河当地包车或小团串联。",
+    "note": "道路与住宿条件不同于城市，需核实冬季接待能力。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "longjiang-bay",
+    "name": "龙江第一湾",
+    "city": "漠河市",
+    "province": "黑龙江省",
+    "lat": 53.467114,
+    "lng": 123.25137,
+    "category": "nature",
+    "kind": "hub",
+    "routes": [
+      "F"
+    ],
+    "summary": "以界江大湾和辽阔自然景观为特点的漠河支线。",
+    "highlights": "江湾、雪原与观景摄影。",
+    "transport": "通常与北红村等地点通过当地车辆组合。",
+    "note": "景观受天气与能见度影响，冬季登山或观景注意防滑。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "qiqihar",
+    "name": "齐齐哈尔",
+    "city": "齐齐哈尔市",
+    "province": "黑龙江省",
+    "lat": 47.354892,
+    "lng": 123.918193,
+    "category": "city",
+    "kind": "hub",
+    "routes": [
+      "G"
+    ],
+    "summary": "湿地自然与地方美食兼具的黑龙江省内延伸城市。",
+    "highlights": "扎龙湿地、丹顶鹤与齐齐哈尔烤肉。",
+    "transport": "哈尔滨—齐齐哈尔可比较铁路，后续接当地车辆。",
+    "note": "湿地与市区分开规划，冬季动物观赏内容需核实。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "zhalung",
+    "name": "扎龙国家级自然保护区",
+    "city": "齐齐哈尔市",
+    "province": "黑龙江省",
+    "lat": 47.203203,
+    "lng": 124.235558,
+    "category": "nature",
+    "kind": "hub",
+    "routes": [
+      "G"
+    ],
+    "summary": "以湿地生态和丹顶鹤相关体验为主的自然目的地。",
+    "highlights": "湿地、鸟类观察与自然教育。",
+    "transport": "齐齐哈尔市区接旅游车或合规车辆。",
+    "note": "放飞、鸟类活动及开放区域受季节与管理影响，不保证固定体验。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "wudalianchi",
+    "name": "五大连池",
+    "city": "五大连池市",
+    "province": "黑龙江省",
+    "lat": 48.705589,
+    "lng": 126.263187,
+    "category": "nature",
+    "kind": "hub",
+    "routes": [
+      "G"
+    ],
+    "summary": "以火山地貌和矿泉生态为特点的省内小众延伸方向。",
+    "highlights": "火山地貌、温泊与冬季自然观察。",
+    "transport": "与齐齐哈尔、哈尔滨之间比较火车、旅游车和包车。",
+    "note": "冬季景色不同于经典冰雪路线，开放景点需逐项确认。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "wenbo",
+    "name": "温泊",
+    "city": "五大连池市",
+    "province": "黑龙江省",
+    "lat": 48.664152,
+    "lng": 126.169478,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "G"
+    ],
+    "summary": "五大连池区域内具有代表性的水体与火山地貌景观。",
+    "highlights": "温泊水体、火山生态与冬季景观。",
+    "transport": "纳入五大连池当地车辆安排。",
+    "note": "开放区域与冬季景观表现需以景区当季信息为准。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "laoheishan",
+    "name": "老黑山",
+    "city": "五大连池市",
+    "province": "黑龙江省",
+    "lat": 48.715697,
+    "lng": 126.125284,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "G"
+    ],
+    "summary": "观察五大连池火山地貌的候选景点。",
+    "highlights": "火山锥、熔岩地貌与区域自然历史。",
+    "transport": "纳入五大连池当地接驳。",
+    "note": "冬季步道、开放区域与防滑要求需提前核实。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "changchun",
+    "name": "长春",
+    "city": "长春市",
+    "province": "吉林省",
+    "lat": 43.816996,
+    "lng": 125.323643,
+    "category": "city",
+    "kind": "hub",
+    "routes": [
+      "H",
+      "I",
+      "J"
+    ],
+    "summary": "连接哈尔滨、吉林雾凇、长白山与沈阳的铁路城市，也有独立的近现代历史内容。",
+    "highlights": "伪满皇宫、电影文化与东北城市美食。",
+    "transport": "城市间铁路，市区公共交通与网约车结合。",
+    "note": "可作为异地返程城市，但需与哈尔滨往返比较总价。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "puppet-palace",
+    "name": "伪满皇宫博物院",
+    "city": "长春市",
+    "province": "吉林省",
+    "lat": 43.905618,
+    "lng": 125.348749,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "H",
+      "J"
+    ],
+    "summary": "了解东北近现代历史的重要博物馆与历史建筑群。",
+    "highlights": "历史建筑、专题展览与城市近代史。",
+    "transport": "长春市区公共交通或网约车。",
+    "note": "开放日、预约和讲解安排需提前核实。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "changying",
+    "name": "长影旧址博物馆",
+    "city": "长春市",
+    "province": "吉林省",
+    "lat": 43.86364,
+    "lng": 125.292355,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "H",
+      "J"
+    ],
+    "summary": "从电影工业角度补充长春城市文化的室内参观点。",
+    "highlights": "电影历史、旧址建筑与馆藏展览。",
+    "transport": "可与长春市区其他历史景点组合。",
+    "note": "展览与开放安排以官方信息为准。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "jilin-city",
+    "name": "吉林市",
+    "city": "吉林市",
+    "province": "吉林省",
+    "lat": 43.838132,
+    "lng": 126.549719,
+    "category": "city",
+    "kind": "hub",
+    "routes": [
+      "H"
+    ],
+    "summary": "松花江穿城而过的雾凇观察与交通节点。",
+    "highlights": "松花江雾凇、城市江景与雾凇岛接驳。",
+    "transport": "铁路到吉林市，再接当地车辆前往郊区。",
+    "note": "雾凇依赖温度、湿度与风，不能保证出现。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "songhua-rime",
+    "name": "松花江雾凇景观带",
+    "city": "吉林市",
+    "province": "吉林省",
+    "lat": 43.815776,
+    "lng": 126.532886,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "H"
+    ],
+    "summary": "在吉林市江畔观察冬季雾凇与城市景观的候选区域。",
+    "highlights": "江畔雾凇、清晨城市风光。",
+    "transport": "吉林市区车辆或步行，按当天景观位置调整。",
+    "note": "自然景观不设固定保证，需根据天气与当地人建议灵活调整。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "rime-island",
+    "name": "雾凇岛",
+    "city": "吉林市乌拉街一带",
+    "province": "吉林省",
+    "lat": 44.1301,
+    "lng": 126.436556,
+    "category": "nature",
+    "kind": "hub",
+    "routes": [
+      "H"
+    ],
+    "summary": "以清晨雾凇和乡村雪景为特点的吉林市郊区目的地。",
+    "highlights": "雾凇、日出、乡村雪景与摄影。",
+    "transport": "吉林市或长春接当地车辆，比较住宿后早起与清晨出发。",
+    "note": "雾凇完全依赖天气，需准备看不到时的替代活动。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "erdaobaihe",
+    "name": "二道白河",
+    "city": "安图县二道白河镇",
+    "province": "吉林省",
+    "lat": 42.441598,
+    "lng": 128.123413,
+    "category": "city",
+    "kind": "hub",
+    "routes": [
+      "I"
+    ],
+    "summary": "长白山北坡常用的住宿、餐饮与接驳节点。",
+    "highlights": "小镇休整、北坡接驳与周边自然体验。",
+    "transport": "火车及当地接驳结合，按最终住宿点安排。",
+    "note": "不要与长白山机场、西坡或度假区混为同一个下车点。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "changbai-north",
+    "name": "长白山北坡",
+    "city": "长白山保护开发区",
+    "province": "吉林省",
+    "lat": 42.184631,
+    "lng": 128.187444,
+    "category": "nature",
+    "kind": "hub",
+    "routes": [
+      "I"
+    ],
+    "summary": "长白山经典观光方向，可串联天池及多个山地景观。",
+    "highlights": "天池方向、瀑布、温泉与地下森林等。",
+    "transport": "二道白河及景区接驳，具体入口以官方安排为准。",
+    "note": "山区天气多变，天池与部分景点可能临时关闭。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "changbai-tianchi",
+    "name": "长白山天池",
+    "city": "长白山保护开发区",
+    "province": "吉林省",
+    "lat": 42.025816,
+    "lng": 128.070873,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "I"
+    ],
+    "summary": "长白山最具代表性的高山湖泊景观，但可见性高度依赖天气。",
+    "highlights": "高山湖泊、火山地貌与山地景观。",
+    "transport": "通过所进入坡区的景区交通前往。",
+    "note": "不保证开放或可见，不能用它倒逼整个行程按单点成功来安排。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "changbai-waterfall",
+    "name": "长白瀑布",
+    "city": "长白山北坡",
+    "province": "吉林省",
+    "lat": 42.041602,
+    "lng": 128.061574,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "I"
+    ],
+    "summary": "北坡山地观光中的瀑布与火山地貌节点。",
+    "highlights": "瀑布、雪地山谷与北坡风光。",
+    "transport": "纳入北坡景区交通与步行安排。",
+    "note": "冬季步行和开放区域以景区管理为准。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "underground-forest",
+    "name": "地下森林",
+    "city": "长白山北坡",
+    "province": "吉林省",
+    "lat": 42.093024,
+    "lng": 128.077204,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "I"
+    ],
+    "summary": "以山地森林和谷底景观为特点的北坡游览内容。",
+    "highlights": "森林、雪地步道与山地生态。",
+    "transport": "纳入北坡景区接驳，预留步行时间。",
+    "note": "冬季步道湿滑，开放情况与体力要求需现场确认。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "changbai-hot-spring",
+    "name": "长白山温泉体验",
+    "city": "长白山北坡",
+    "province": "吉林省",
+    "lat": 42.187075,
+    "lng": 128.178535,
+    "category": "nature",
+    "kind": "attraction",
+    "routes": [
+      "I"
+    ],
+    "summary": "雪山观光之外可选择的温泉休整方向。",
+    "highlights": "温泉、休息与山地度假体验。",
+    "transport": "按最终选择的正规温泉场所安排接驳。",
+    "note": "具体场所、卫生条件与适用人群需单独核实，饮酒后不入浴。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "changbai-resort",
+    "name": "长白山滑雪度假区",
+    "city": "白山市抚松县",
+    "province": "吉林省",
+    "lat": 42.105935,
+    "lng": 127.504762,
+    "category": "ski",
+    "kind": "hub",
+    "routes": [
+      "I"
+    ],
+    "summary": "将雪山观光与滑雪、度假住宿结合的长白山支线。",
+    "highlights": "滑雪、度假区住宿与雪地活动。",
+    "transport": "比较长白山机场、火车与度假区接驳，不与北坡入口混淆。",
+    "note": "滑雪与北坡观光不要硬压在同一天，费用和交通变量较大。",
+    "coordSystem": "gcj02",
+    "coordSource": "amap-poi-reviewed"
+  },
+  {
+    "id": "shenyang",
+    "name": "沈阳",
+    "city": "沈阳市",
+    "province": "辽宁省",
+    "lat": 41.805,
+    "lng": 123.431,
+    "category": "city",
+    "kind": "hub",
+    "routes": [
+      "J"
+    ],
+    "summary": "东北城市文化线的南方终点，适合从清朝早期历史继续了解东北。",
+    "highlights": "沈阳故宫、张学良旧居、中街与东北美食。",
+    "transport": "与哈尔滨、长春铁路串联，可考虑沈阳直接返广州。",
+    "note": "城市文化内容丰富，不应与过多自然冰雪支线同时压缩。"
+  },
+  {
+    "id": "shenyang-palace",
+    "name": "沈阳故宫",
+    "city": "沈阳市",
+    "province": "辽宁省",
+    "lat": 41.796,
+    "lng": 123.449,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "J"
+    ],
+    "summary": "了解清前史与满族建筑文化的代表性历史建筑群。",
+    "highlights": "宫殿建筑、历史展览与城市文化。",
+    "transport": "沈阳市区公共交通，与张学良旧居和中街组合。",
+    "note": "开放、预约和讲解安排以官方信息为准。"
+  },
+  {
+    "id": "zhang-mansion",
+    "name": "张学良旧居",
+    "city": "沈阳市",
+    "province": "辽宁省",
+    "lat": 41.792,
+    "lng": 123.456,
+    "category": "history",
+    "kind": "attraction",
+    "routes": [
+      "J"
+    ],
+    "summary": "补充东北近现代历史与人物故事的城市文化景点。",
+    "highlights": "历史建筑、人物历史与专题展览。",
+    "transport": "可与沈阳故宫步行或短途接驳。",
+    "note": "开放区域与参观规则需提前核实。"
+  },
+  {
+    "id": "shenyang-middle-street",
+    "name": "沈阳中街",
+    "city": "沈阳市",
+    "province": "辽宁省",
+    "lat": 41.801,
+    "lng": 123.451,
+    "category": "food",
+    "kind": "attraction",
+    "routes": [
+      "J"
+    ],
+    "summary": "适合在历史文化游览后安排城市散步与美食的商业街区。",
+    "highlights": "城市夜景、东北小吃与商业街区。",
+    "transport": "与沈阳故宫等市区景点组合。",
+    "note": "以轻松散步为主，不必为了打卡安排过多餐饮目标。"
+  }
+];
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+    const searchCache = new Map();
+    let state = createDefaultState();
+    let map = null;
+    let poiMarkers = [];
+    let presetOverlays = [];
+    let customOverlays = [];
+    const convertedPositions = new Map();
+    let activeTab = "routes";
+    let currentDetailId = null;
+    let galleryPoiId = null;
+    let galleryIndex = 0;
+    let addPointMode = false;
+    let toastTimer = null;
+
+    function createDefaultState() {
+      return { favorites: [], customPois: [], routeStops: [], selectedRoute: null };
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
+    }
+
+    function allPois() {
+      return [...POIS, ...state.customPois];
+    }
+
+    function findPoi(id) {
+      return allPois().find((poi) => poi.id === id);
+    }
+
+    function findRoute(id) {
+      return ROUTES.find((route) => route.id === id);
+    }
+
+    function categoryLabel(id) {
+      return CATEGORIES[id]?.label || CATEGORIES.custom.label;
+    }
+
+    function categoryColor(id) {
+      return CATEGORIES[id]?.color || CATEGORIES.custom.color;
+    }
+
+    function newId(prefix = "custom") {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function showMapNotice(message) {
+      const notice = $("#mapNotice");
+      notice.textContent = message;
+      notice.hidden = false;
+    }
+
+    function hideMapNotice() {
+      $("#mapNotice").hidden = true;
+    }
+
+    function localGcj02(lng, lat) {
+      if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return { lng, lat };
+      const pi = Math.PI;
+      const a = 6378245;
+      const ee = 0.00669342162296594323;
+      const transformLat = (x, y) => {
+        let value = -100 + 2 * x + 3 * y + .2 * y * y + .1 * x * y + .2 * Math.sqrt(Math.abs(x));
+        value += (20 * Math.sin(6 * x * pi) + 20 * Math.sin(2 * x * pi)) * 2 / 3;
+        value += (20 * Math.sin(y * pi) + 40 * Math.sin(y / 3 * pi)) * 2 / 3;
+        value += (160 * Math.sin(y / 12 * pi) + 320 * Math.sin(y * pi / 30)) * 2 / 3;
+        return value;
+      };
+      const transformLng = (x, y) => {
+        let value = 300 + x + 2 * y + .1 * x * x + .1 * x * y + .1 * Math.sqrt(Math.abs(x));
+        value += (20 * Math.sin(6 * x * pi) + 20 * Math.sin(2 * x * pi)) * 2 / 3;
+        value += (20 * Math.sin(x * pi) + 40 * Math.sin(x / 3 * pi)) * 2 / 3;
+        value += (150 * Math.sin(x / 12 * pi) + 300 * Math.sin(x / 30 * pi)) * 2 / 3;
+        return value;
+      };
+      let dLat = transformLat(lng - 105, lat - 35);
+      let dLng = transformLng(lng - 105, lat - 35);
+      const radLat = lat / 180 * pi;
+      let magic = Math.sin(radLat);
+      magic = 1 - ee * magic * magic;
+      const sqrtMagic = Math.sqrt(magic);
+      dLat = dLat * 180 / ((a * (1 - ee)) / (magic * sqrtMagic) * pi);
+      dLng = dLng * 180 / (a / sqrtMagic * Math.cos(radLat) * pi);
+      return { lng: lng + dLng, lat: lat + dLat };
+    }
+
+    function getPoiPosition(poi) {
+      if (poi.coordSystem === "gcj02") return { lng: poi.lng, lat: poi.lat };
+      return convertedPositions.get(poi.id) || localGcj02(poi.lng, poi.lat);
+    }
+
+    function convertCoordinateChunk(pois) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const fallback = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          pois.forEach((poi) => convertedPositions.set(poi.id, localGcj02(poi.lng, poi.lat)));
+          resolve();
+        };
+        const timer = setTimeout(fallback, 10000);
+        try {
+          AMap.convertFrom(pois.map((poi) => [poi.lng, poi.lat]), "gps", (status, result) => {
+            if (settled) return;
+            if (status === "complete" && result.info === "ok" && result.locations?.length === pois.length) {
+              settled = true;
+              clearTimeout(timer);
+              result.locations.forEach((position, index) => convertedPositions.set(pois[index].id, { lng: position.lng, lat: position.lat }));
+              resolve();
+            } else fallback();
+          });
+        } catch (error) {
+          fallback();
+        }
+      });
+    }
+
+    async function prepareCoordinates() {
+      const pending = [...POIS, ...state.customPois.filter((poi) => poi.coordSystem !== "gcj02")];
+      for (let index = 0; index < pending.length; index += 40) {
+        await convertCoordinateChunk(pending.slice(index, index + 40));
+      }
+    }
+
+    function initMap() {
+      if (typeof AMap === "undefined") {
+        showMapNotice("高德地图加载失败。请检查网络后刷新；路线文字和本地数据仍可使用。");
+        return;
+      }
+      map = new AMap.Map("map", {
+        zoom: CONFIG.initialZoom,
+        center: [CONFIG.initialCenter[1], CONFIG.initialCenter[0]],
+        viewMode: "2D",
+        mapStyle: "amap://styles/normal",
+        zooms: [3, 18]
+      });
+      map.on("complete", hideMapNotice);
+      map.on("zoomend", renderMarkers);
+      map.on("click", handleMapClick);
+      setTimeout(hideMapNotice, 5000);
+      renderMarkers();
+      renderPresetRoute();
+      renderCustomRoute();
+    }
+
+    function createPoiContent(poi, dimmed) {
+      const favorite = state.favorites.includes(poi.id);
+      const classes = ["marker-pin", poi.kind === "hub" ? "hub" : "", favorite ? "is-favorite" : "", dimmed ? "is-dimmed" : ""].filter(Boolean).join(" ");
+      return `<span class="${classes}" style="--marker-color:${categoryColor(poi.category)}"></span>`;
+    }
+
+    function createOrderContent(number, custom = false) {
+      return `<span class="order-badge${custom ? " custom" : ""}">${number}</span>`;
+    }
+
+    function currentPoiFilter() {
+      return {
+        query: $("#poiFilter").value.trim().toLowerCase(),
+        category: $("#categoryFilter").value
+      };
+    }
+
+    function poiMatchesFilter(poi) {
+      const filter = currentPoiFilter();
+      if (filter.category !== "all" && poi.category !== filter.category) return false;
+      if (filter.query) {
+        const haystack = `${poi.name} ${poi.city} ${poi.province || ""} ${poi.summary || ""}`.toLowerCase();
+        if (!haystack.includes(filter.query)) return false;
+      }
+      return true;
+    }
+
+    function renderMarkers() {
+      if (!map) return;
+      if (poiMarkers.length) map.remove(poiMarkers);
+      poiMarkers = [];
+      const selected = findRoute(state.selectedRoute);
+      const zoom = map.getZoom();
+      allPois().filter(poiMatchesFilter).forEach((poi) => {
+        const related = !selected || poi.routes?.includes(selected.id) || selected.stopIds.includes(poi.id);
+        const alwaysShow = poi.kind === "hub" || poi.kind === "custom" || state.favorites.includes(poi.id) || (selected && related);
+        if (!alwaysShow && zoom < 7) return;
+        const position = getPoiPosition(poi);
+        const marker = new AMap.Marker({
+          position: [position.lng, position.lat],
+          content: createPoiContent(poi, Boolean(selected && !related)),
+          anchor: "bottom-center",
+          title: poi.name,
+          zIndex: related ? 100 : 60
+        });
+        marker.on("click", () => showPoiDetail(poi.id));
+        poiMarkers.push(marker);
+      });
+      if (poiMarkers.length) map.add(poiMarkers);
+    }
+
+    function renderPresetRoute() {
+      if (!map) return;
+      if (presetOverlays.length) map.remove(presetOverlays);
+      presetOverlays = [];
+      const route = findRoute(state.selectedRoute);
+      if (!route) return;
+      const stops = route.stopIds.map(findPoi).filter(Boolean);
+      if (!stops.length) return;
+      const path = stops.map((poi) => {
+        const position = getPoiPosition(poi);
+        return [position.lng, position.lat];
+      });
+      presetOverlays.push(new AMap.Polyline({
+        path,
+        strokeColor: "#2f6fed",
+        strokeWeight: 4,
+        strokeOpacity: .78,
+        strokeStyle: "solid",
+        lineJoin: "round",
+        lineCap: "round",
+        zIndex: 45
+      }));
+      stops.forEach((poi, index) => {
+        const position = getPoiPosition(poi);
+        presetOverlays.push(new AMap.Marker({
+          position: [position.lng, position.lat],
+          content: createOrderContent(index + 1),
+          anchor: "bottom-center",
+          offset: new AMap.Pixel(0, -12),
+          zIndex: 120
+        }));
+      });
+      map.add(presetOverlays);
+    }
+
+    function renderRoutePanel() {
+      $("#routeList").innerHTML = ROUTES.map((route) => `
+        <button class="route-card${state.selectedRoute === route.id ? " active" : ""}" data-route="${route.id}" aria-pressed="${state.selectedRoute === route.id}">
+          <span class="route-card-top"><span class="route-letter">${route.id}</span><strong>${escapeHtml(route.name)}</strong><span class="route-days">${route.days}</span></span>
+          <p>${escapeHtml(route.summary)}</p>
+        </button>`).join("");
+      const route = findRoute(state.selectedRoute);
+      const detail = $("#routeDetail");
+      if (!route) {
+        detail.hidden = true;
+        detail.innerHTML = "";
+        return;
+      }
+      const stopNames = route.stopIds.map((id) => findPoi(id)?.name).filter(Boolean).join(" → ");
+      detail.className = "route-detail";
+      detail.innerHTML = `
+        <h3>路线 ${route.id}｜${escapeHtml(route.name)}</h3>
+        <p><strong>参考天数：</strong>${route.days}（包含广州往返）</p>
+        <p><strong>参考顺序：</strong>${escapeHtml(stopNames)}</p>
+        <p><strong>交通选择：</strong>${escapeHtml(route.transport)}</p>
+        <p><strong>主要取舍：</strong>${escapeHtml(route.tradeoff)}</p>
+        <div class="notice-card">预设路线是讨论草案，不是逐日安排或已预订行程，顺序与天数都可以调整。</div>
+        <div class="route-detail-actions"><button class="button primary small" data-route-action="fit">缩放至路线</button><button class="button small" data-route-action="clear">返回全部</button></div>`;
+      detail.hidden = false;
+    }
+
+    function createPoiRow(poi, favoriteMode = false) {
+      const favorite = state.favorites.includes(poi.id);
+      return `<article class="poi-row">
+        <div class="poi-row-main">
+          <span class="category-dot" style="--dot:${categoryColor(poi.category)}"></span>
+          <div class="poi-row-text">
+            <button class="poi-row-title" data-action="locate" data-id="${escapeHtml(poi.id)}">${escapeHtml(poi.name)}</button>
+            <div class="poi-row-meta">${escapeHtml(poi.city)} · ${escapeHtml(categoryLabel(poi.category))}${poi.kind === "custom" ? " · 用户新增" : ""}</div>
+          </div>
+        </div>
+        <div class="poi-row-actions">
+          <button class="button small" data-action="locate" data-id="${escapeHtml(poi.id)}">查看</button>
+          <button class="button small" data-action="favorite" data-id="${escapeHtml(poi.id)}">${favorite ? (favoriteMode ? "移除" : "取消收藏") : "收藏"}</button>
+          <button class="button small" data-action="add-route" data-id="${escapeHtml(poi.id)}">加入路线</button>
+        </div>
+      </article>`;
+    }
+
+    function renderPoiList() {
+      const pois = allPois().filter(poiMatchesFilter).sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+      $("#poiCount").textContent = `${pois.length}个`;
+      $("#poiList").innerHTML = pois.length ? pois.map((poi) => createPoiRow(poi)).join("") : `<div class="empty-state"><strong>没有匹配的地点</strong>换个名称或类型，也可以通过地名搜索新增。</div>`;
+    }
+
+    function renderFavorites() {
+      const favorites = state.favorites.map(findPoi).filter(Boolean);
+      $("#favCount").textContent = `${favorites.length}个`;
+      $("#favoriteList").innerHTML = favorites.length ? favorites.map((poi) => createPoiRow(poi, true)).join("") : `<div class="empty-state"><strong>还没有收藏</strong>点击地图上的景点，在详情中选择“收藏”，心动地点就会出现在这里。</div>`;
+    }
+
+    function renderAll() {
+      renderRoutePanel();
+      renderPoiList();
+      renderFavorites();
+      renderCustomPanel();
+      renderMarkers();
+      renderPresetRoute();
+      renderCustomRoute();
+      if (currentDetailId && !$("#detailDrawer").hidden) showPoiDetail(currentDetailId, false);
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      $$(".tab-button").forEach((button) => {
+        const active = button.dataset.tab === tab;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+      });
+      ["routes", "pois", "favorites", "custom"].forEach((name) => {
+        $(`#panel-${name}`).hidden = name !== tab;
+      });
+      if (window.innerWidth <= 700) openMobileSidebar();
+    }
+
+    function setSelectedRoute(id, shouldFit = true) {
+      state.selectedRoute = findRoute(id) ? id : null;
+      $("#categoryFilter").value = "all";
+      $("#poiFilter").value = "";
+      saveState();
+      renderAll();
+      if (shouldFit && state.selectedRoute) fitSelectedRoute();
+      if (!state.selectedRoute && shouldFit) fitAllPoints();
+    }
+
+    function fitSelectedRoute() {
+      if (!map || !findRoute(state.selectedRoute) || !presetOverlays.length) return;
+      map.setFitView(presetOverlays, false, [55, 55, 55, 55], 10);
+    }
+
+    function fitAllPoints() {
+      if (!map || !poiMarkers.length) return;
+      map.setFitView(poiMarkers, false, [40, 40, 40, 40], 6);
+    }
+
+    function locatePoi(id) {
+      const poi = findPoi(id);
+      if (!poi) return;
+      closeMobileSidebar();
+      if (map) {
+        const position = getPoiPosition(poi);
+        map.setZoomAndCenter(Math.max(map.getZoom(), 9), [position.lng, position.lat]);
+      }
+      showPoiDetail(id);
+    }
+
+    function safeExternalUrl(value) {
+      try {
+        const url = new URL(value);
+        return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function externalLink(value, label, className = "") {
+      const url = safeExternalUrl(value);
+      return url ? `<a${className ? ` class="${className}"` : ""} href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>` : "";
+    }
+
+    function detailPlaceholder(poi) {
+      return `<div class="detail-placeholder"><div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M12 2v20M4.2 6.5l15.6 11M4.2 17.5l15.6-11M8.5 4.2 12 7l3.5-2.8M8.5 19.8 12 17l3.5 2.8M3 10.2 7.2 12 3 13.8M21 10.2 16.8 12l4.2 1.8"/></svg>
+        <strong>${escapeHtml(categoryLabel(poi.category))}</strong><span>分类视觉 · 非实景照片</span>
+      </div></div>`;
+    }
+
+    function galleryButton(image, poi, index, cover = false) {
+      const alt = image.alt || `${poi.name}资料照片`;
+      return `<button class="${cover ? "detail-cover" : "gallery-thumb"}" data-detail-action="gallery" data-id="${escapeHtml(poi.id)}" data-index="${index}" aria-label="放大查看：${escapeHtml(alt)}">
+        <img src="${escapeHtml(image.src)}" alt="${escapeHtml(alt)}" ${cover ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" data-poi-image>
+      </button>`;
+    }
+
+    function renderDetailSources(poi, detail, images) {
+      if (poi.kind === "custom") {
+        return `<div class="detail-sources">地点与备注由你添加。自定义地点不使用预设故事或图片，实际出行前请自行核实。</div>`;
+      }
+      if (!detail) return "";
+      const sourceIds = [...new Set([...(detail.sources || []), detail.official].filter(Boolean))];
+      const sources = sourceIds.map((sourceId) => POI_SOURCES[sourceId]).filter(Boolean);
+      const sourceList = sources.map((source) => `<li>${externalLink(source.url, source.name)}</li>`).join("");
+      const imageList = images.map((image, index) => {
+        const author = image.author || "作者见图片来源";
+        const license = image.licenseUrl ? externalLink(image.licenseUrl, image.license || "图片许可") : escapeHtml(image.license || "许可见来源");
+        return `<li>${index + 1}. ${escapeHtml(image.caption || image.alt || "资料照片")}<br>${externalLink(image.sourceUrl, author)} · ${license}</li>`;
+      }).join("");
+      return `<details class="detail-sources">
+        <summary>资料来源与图片版权</summary>
+        <p>文字与实用资料核实于 ${escapeHtml(POI_DETAIL_VERIFIED_AT)}。易变信息只作规划参考，出发前请再次查看官方公告。</p>
+        ${sourceList ? `<ul>${sourceList}</ul>` : ""}
+        <div class="image-credits"><strong>图片出处</strong>${imageList ? `<ul>${imageList}</ul>` : "<p>本点暂无合规实景图片，封面为明确标注的分类视觉，不代表实地景象。</p>"}</div>
+      </details>`;
+    }
+
+    function showPoiDetail(id, bringToFront = true) {
+      const poi = findPoi(id);
+      if (!poi) return;
+      const drawer = $("#detailDrawer");
+      const previousId = currentDetailId;
+      const previousScroll = drawer.querySelector(".detail-scroll")?.scrollTop || 0;
+      currentDetailId = id;
+      const detail = poi.kind === "custom" ? null : POI_DETAILS[poi.id];
+      const images = poi.kind === "custom" ? [] : (POI_IMAGES[poi.id] || []);
+      const favorite = state.favorites.includes(id);
+      const story = detail?.story || [poi.note || poi.summary || "由你添加的兴趣点。"];
+      const tags = [...new Set([categoryLabel(poi.category), ...(detail?.tags || [])])];
+      const routeButtons = (poi.routes || []).map((routeId) => `<button class="button small" data-detail-action="route" data-route="${routeId}">路线 ${routeId}</button>`).join("");
+      const experiences = (detail?.experiences || []).map((experience, index) => `<li><span class="experience-number">${String(index + 1).padStart(2, "0")}</span><div><strong>${escapeHtml(experience[0])}</strong><p>${escapeHtml(experience[1])}</p></div></li>`).join("");
+      const relatedPois = (detail?.related || []).map(findPoi).filter(Boolean).map((related) => `<button class="related-poi" data-detail-action="related" data-id="${escapeHtml(related.id)}"><div><strong>${escapeHtml(related.name)}</strong><span>${escapeHtml(related.city)} · ${escapeHtml(categoryLabel(related.category))}</span></div></button>`).join("");
+      const winterTips = detail?.winterTips || [];
+      const official = detail?.official ? POI_SOURCES[detail.official] : null;
+      const gallery = images.length > 1 ? `<div class="detail-gallery">${images.slice(1).map((image, index) => `<figure class="gallery-figure">${galleryButton(image, poi, index + 1)}<figcaption>${escapeHtml(image.caption || image.alt || `${poi.name}资料照片`)}</figcaption></figure>`).join("")}</div>
+        <p class="detail-photo-note">图片为不同年份、季节的资料照片，不代表 2027 年实景；作者与许可见文末。</p>` : "";
+      drawer.innerHTML = `
+        <div class="detail-scroll">
+          <div style="position:relative">
+            ${images.length ? galleryButton(images[0], poi, 0, true) : detailPlaceholder(poi)}
+            <button class="button icon-only drawer-close" data-detail-action="close" aria-label="关闭详情">×</button>
+          </div>
+          <div class="detail-heading">
+            <div class="detail-kicker">${poi.kind === "custom" ? "我的自定义兴趣点" : "地点故事与旅行体验"}</div>
+            <h2 id="detailTitle">${escapeHtml(poi.name)}</h2>
+            <div class="detail-location">${escapeHtml([poi.province, poi.city].filter(Boolean).join(" · "))}</div>
+            <div class="detail-tags">${tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}${favorite ? '<span class="tag favorite-tag">已收藏</span>' : ""}${poi.kind === "custom" ? '<span class="tag">用户新增</span>' : ""}</div>
+            <p class="detail-lead">${escapeHtml(poi.kind === "custom" ? "由你添加的旅行灵感，可继续编辑备注、收藏或加入路线。" : (detail?.lead || poi.summary || poi.note || "由你添加的兴趣点。"))}</p>
+          </div>
+          ${gallery}
+          <section class="detail-section detail-story"><h3>${poi.kind === "custom" ? "我的地点备注" : "值得了解的故事"}</h3>${story.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}</section>
+          ${experiences ? `<section class="detail-section"><h3>不可错过的体验</h3><ol class="experience-list">${experiences}</ol></section>` : ""}
+          ${detail?.audience ? `<div class="detail-section" style="padding-top:0;border-top:0"><div class="audience-card"><strong>适合谁／如何调整期待</strong><p>${escapeHtml(detail.audience)}</p></div></div>` : ""}
+          ${detail ? `<section class="detail-section"><h3>实用速览 <span class="tag">参考</span></h3><dl class="detail-info-grid">
+            <div class="detail-info-card"><dt>建议游玩时长</dt><dd>${escapeHtml(detail.duration)}</dd></div>
+            <div class="detail-info-card"><dt>推荐时段</dt><dd>${escapeHtml(detail.bestTime)}</dd></div>
+            <div class="detail-info-card"><dt>参考预算</dt><dd>${escapeHtml(detail.budget)}</dd></div>
+            <div class="detail-info-card"><dt>预约与开放</dt><dd>${escapeHtml(detail.booking)}</dd></div>
+          </dl><p class="reference-note">未特别说明时，预算不含大交通与住宿；票价、开放和预约均不是实时状态。</p>${official ? externalLink(official.url, "查看官方信息 ↗", "button full detail-official") : ""}</section>` : ""}
+          ${winterTips.length ? `<section class="detail-section detail-warning"><h3>冬季旅行提示</h3><ul>${winterTips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join("")}</ul></section>` : ""}
+          <section class="detail-section"><h3>到达与交通</h3><p>${escapeHtml(poi.transport || "尚未规划，需自行核实。")}</p></section>
+          ${relatedPois ? `<section class="detail-section"><h3>适合一起安排</h3><div class="related-pois">${relatedPois}</div><p class="reference-note">关联地点是编辑建议，不表示实时距离、道路状况或导航结果。</p></section>` : ""}
+          ${routeButtons ? `<section class="detail-section"><h3>出现在这些预设路线</h3><div class="related-routes">${routeButtons}</div></section>` : ""}
+          ${renderDetailSources(poi, detail, images)}
+        </div>
+        <div class="detail-footer">
+          <div class="detail-actions"><button class="button" data-detail-action="favorite" data-id="${escapeHtml(id)}">${favorite ? "取消收藏" : "收藏"}</button><button class="button orange" data-detail-action="add-route" data-id="${escapeHtml(id)}">加入我的路线</button></div>
+          ${poi.kind === "custom" ? `<div class="detail-secondary"><button class="text-button" data-detail-action="edit" data-id="${escapeHtml(id)}">编辑地点</button><button class="text-button" data-detail-action="delete" data-id="${escapeHtml(id)}">删除地点</button></div>` : ""}
+        </div>`;
+      drawer.setAttribute("aria-labelledby", "detailTitle");
+      drawer.hidden = false;
+      drawer.querySelector(".detail-scroll").scrollTop = bringToFront || previousId !== id ? 0 : previousScroll;
+      if (bringToFront && window.innerWidth <= 700) closeMobileSidebar();
+    }
+
+    function renderGallery() {
+      const images = POI_IMAGES[galleryPoiId] || [];
+      if (!images.length) {
+        closeGallery();
+        return;
+      }
+      galleryIndex = (galleryIndex + images.length) % images.length;
+      const image = images[galleryIndex];
+      const element = $("#galleryImage");
+      element.hidden = false;
+      $("#galleryError").hidden = true;
+      element.src = image.src;
+      element.alt = image.alt || "兴趣点资料照片";
+      $("#galleryCaption").textContent = image.caption || image.alt || "兴趣点资料照片";
+      $("#galleryCount").textContent = `${galleryIndex + 1} / ${images.length}`;
+      const creditParts = [image.author || "作者见来源", image.license || "许可见来源"];
+      $("#galleryCredit").innerHTML = `${escapeHtml(creditParts.join(" · "))} · ${externalLink(image.sourceUrl, "查看原始图片与许可 ↗")}`;
+      $('[data-gallery-action="previous"]').disabled = images.length < 2;
+      $('[data-gallery-action="next"]').disabled = images.length < 2;
+    }
+
+    function openGallery(id, index = 0) {
+      if (!POI_IMAGES[id]?.length) return;
+      galleryPoiId = id;
+      galleryIndex = Number(index) || 0;
+      renderGallery();
+      if (!$("#galleryDialog").open) $("#galleryDialog").showModal();
+    }
+
+    function moveGallery(direction) {
+      if (!galleryPoiId) return;
+      galleryIndex += direction;
+      renderGallery();
+    }
+
+    function closeGallery() {
+      if ($("#galleryDialog").open) $("#galleryDialog").close();
+      galleryPoiId = null;
+    }
+
+    function closePoiDetail() {
+      closeGallery();
+      $("#detailDrawer").hidden = true;
+      currentDetailId = null;
+    }
+
+    function handlePoiImageError(event) {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement) || !image.hasAttribute("data-poi-image")) return;
+      image.hidden = true;
+      if (image.id === "galleryImage") {
+        $("#galleryError").hidden = false;
+        return;
+      }
+      const frame = image.closest(".detail-cover, .gallery-thumb");
+      if (frame) frame.classList.add("image-unavailable");
+    }
+
+    function openMobileSidebar() {
+      $("#sidebar").classList.add("open");
+      $("#mobileBackdrop").hidden = false;
+    }
+
+    function closeMobileSidebar() {
+      $("#sidebar").classList.remove("open");
+      $("#mobileBackdrop").hidden = true;
+    }
+
+    function bindCoreEvents() {
+      $$(".tab-button").forEach((button) => button.addEventListener("click", () => setTab(button.dataset.tab)));
+      $("#routeList").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-route]");
+        if (button) setSelectedRoute(button.dataset.route);
+      });
+      $("#routeDetail").addEventListener("click", (event) => {
+        const action = event.target.closest("[data-route-action]")?.dataset.routeAction;
+        if (action === "fit") fitSelectedRoute();
+        if (action === "clear") setSelectedRoute(null);
+      });
+      $("#overviewBtn").addEventListener("click", () => setSelectedRoute(null));
+      $("#fitAllBtn").addEventListener("click", fitAllPoints);
+      $("#zoomInBtn").addEventListener("click", () => { if (map) map.zoomIn(); });
+      $("#zoomOutBtn").addEventListener("click", () => { if (map) map.zoomOut(); });
+      $("#poiFilter").addEventListener("input", () => { renderPoiList(); renderMarkers(); });
+      $("#categoryFilter").addEventListener("change", () => { renderPoiList(); renderMarkers(); });
+      $(".sidebar-body").addEventListener("click", (event) => {
+        const target = event.target.closest("[data-action]");
+        if (!target) return;
+        const { action, id } = target.dataset;
+        if (action === "locate") locatePoi(id);
+        if (action === "favorite") toggleFavorite(id);
+        if (action === "add-route") addToCustomRoute(id);
+      });
+      $("#detailDrawer").addEventListener("click", (event) => {
+        const target = event.target.closest("[data-detail-action]");
+        if (!target) return;
+        const { detailAction, id, route } = target.dataset;
+        if (detailAction === "close") closePoiDetail();
+        if (detailAction === "favorite") toggleFavorite(id);
+        if (detailAction === "add-route") addToCustomRoute(id);
+        if (detailAction === "route") setSelectedRoute(route);
+        if (detailAction === "related") locatePoi(id);
+        if (detailAction === "gallery") openGallery(id, target.dataset.index);
+        if (detailAction === "edit") openPointEditor(findPoi(id));
+        if (detailAction === "delete") deleteCustomPoi(id);
+      });
+      $("#galleryDialog").addEventListener("click", (event) => {
+        if (event.target === $("#galleryDialog")) {
+          closeGallery();
+          return;
+        }
+        const action = event.target.closest("[data-gallery-action]")?.dataset.galleryAction;
+        if (action === "close") closeGallery();
+        if (action === "previous") moveGallery(-1);
+        if (action === "next") moveGallery(1);
+      });
+      $("#galleryDialog").addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") { event.preventDefault(); moveGallery(-1); }
+        if (event.key === "ArrowRight") { event.preventDefault(); moveGallery(1); }
+      });
+      $("#galleryDialog").addEventListener("close", () => { galleryPoiId = null; });
+      document.addEventListener("error", handlePoiImageError, true);
+      $("#mobileMenuBtn").addEventListener("click", openMobileSidebar);
+      $("#mobileBackdrop").addEventListener("click", closeMobileSidebar);
+      $("#helpBtn").addEventListener("click", () => $("#helpDialog").showModal());
+      $$('[data-close-dialog]').forEach((button) => button.addEventListener("click", () => {
+        const dialog = document.getElementById(button.dataset.closeDialog);
+        if (dialog?.open) dialog.close();
+      }));
+      window.addEventListener("online", updateNetworkState);
+      window.addEventListener("offline", updateNetworkState);
+    }
+
+    function updateNetworkState() {
+      const online = navigator.onLine;
+      $("#networkState").textContent = online ? "在线" : "离线";
+      $("#networkState").classList.toggle("offline", !online);
+      if (!online) showMapNotice("当前处于离线状态：底图与地名搜索可能不可用，本地收藏仍可使用。");
+    }
+
+    let currentSearchResults = [];
+
+    function saveState() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+      } catch (error) {
+        showToast("浏览器未能自动保存，请使用“导出备份”保留数据。 ");
+      }
+    }
+
+    function normalizeState(payload, exported = false) {
+      if (exported && (!payload || payload.version !== CONFIG.exportVersion || !payload.data)) {
+        throw new Error("备份文件版本不受支持");
+      }
+      const source = exported ? payload.data : payload;
+      if (!source || !Array.isArray(source.favorites) || !Array.isArray(source.customPois) || !Array.isArray(source.routeStops)) {
+        throw new Error("备份缺少必要字段");
+      }
+      if (source.customPois.length > 500 || source.routeStops.length > 500 || source.favorites.length > 1000) {
+        throw new Error("备份内容超出允许数量");
+      }
+      const customPois = source.customPois.map((poi) => {
+        const lat = Number(poi.lat);
+        const lng = Number(poi.lng);
+        const name = typeof poi.name === "string" ? poi.name.trim().slice(0, 100) : "";
+        if (typeof poi.id !== "string" || !/^custom-[A-Za-z0-9-]+$/.test(poi.id) || !name || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+          throw new Error("自定义兴趣点格式无效");
+        }
+        if (POIS.some((base) => base.id === poi.id)) throw new Error("兴趣点编号冲突");
+        const category = Object.keys(CATEGORIES).includes(poi.category) ? poi.category : "custom";
+        return {
+          id: poi.id,
+          name,
+          city: typeof poi.city === "string" && poi.city.trim() ? poi.city.trim().slice(0, 80) : "自定义地点",
+          province: typeof poi.province === "string" ? poi.province.slice(0, 80) : "",
+          lat,
+          lng,
+          category,
+          kind: "custom",
+          coordSystem: poi.coordSystem === "gcj02" ? "gcj02" : "wgs84",
+          routes: [],
+          summary: typeof poi.note === "string" && poi.note.trim() ? poi.note.trim().slice(0, 1000) : "由你添加的兴趣点。",
+          highlights: "自定义收藏地点，可继续补充旅行灵感。",
+          transport: "尚未规划，需自行核实。",
+          note: typeof poi.note === "string" ? poi.note.slice(0, 1000) : "用户添加地点，信息需自行核实。"
+        };
+      });
+      const customIds = new Set();
+      customPois.forEach((poi) => {
+        if (customIds.has(poi.id)) throw new Error("自定义兴趣点编号重复");
+        customIds.add(poi.id);
+      });
+      const validPoi = (id) => POIS.some((poi) => poi.id === id) || customIds.has(id);
+      const favorites = [...new Set(source.favorites)].filter((id) => typeof id === "string");
+      if (favorites.some((id) => !validPoi(id))) throw new Error("收藏中引用了不存在的地点");
+      const usedStopIds = new Set();
+      const routeStops = source.routeStops.map((stop) => {
+        if (!stop || typeof stop.poiId !== "string" || !validPoi(stop.poiId)) throw new Error("路线中引用了不存在的地点");
+        let uid = typeof stop.uid === "string" && /^stop-[A-Za-z0-9-]+$/.test(stop.uid) ? stop.uid : newId("stop");
+        while (usedStopIds.has(uid)) uid = newId("stop");
+        usedStopIds.add(uid);
+        return { uid, poiId: stop.poiId };
+      });
+      return {
+        favorites,
+        customPois,
+        routeStops,
+        selectedRoute: findRoute(source.selectedRoute) ? source.selectedRoute : null
+      };
+    }
+
+    function loadState() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(CONFIG.storageKey);
+      } catch (error) {
+        showToast("当前环境禁止浏览器本地存储，仍可正常使用，但请用导出备份保存规划。 ");
+        return;
+      }
+      if (!saved) return;
+      try {
+        state = normalizeState(JSON.parse(saved));
+      } catch (error) {
+        state = createDefaultState();
+        showToast("旧本地数据无法读取，已使用空白规划；原数据未被主动覆盖。 ");
+      }
+    }
+
+    function toggleFavorite(id) {
+      if (!findPoi(id)) return;
+      const exists = state.favorites.includes(id);
+      state.favorites = exists ? state.favorites.filter((item) => item !== id) : [...state.favorites, id];
+      saveState();
+      renderFavorites();
+      renderPoiList();
+      renderMarkers();
+      if (currentDetailId === id) showPoiDetail(id, false);
+      showToast(exists ? "已取消收藏" : "已加入收藏");
+    }
+
+    function addToCustomRoute(id) {
+      const poi = findPoi(id);
+      if (!poi) return;
+      state.routeStops.push({ uid: newId("stop"), poiId: id });
+      saveState();
+      renderCustomPanel();
+      renderCustomRoute();
+      showToast(`已加入我的路线：第${state.routeStops.length}站 · ${poi.name}`);
+    }
+
+    function renderCustomPanel() {
+      const stops = state.routeStops.map((stop) => ({ ...stop, poi: findPoi(stop.poiId) })).filter((stop) => stop.poi);
+      $("#customCount").textContent = `${stops.length}站`;
+      $("#customStopList").innerHTML = stops.length ? stops.map((stop, index) => `
+        <article class="custom-stop">
+          <span class="stop-number">${index + 1}</span>
+          <div><button class="poi-row-title" data-custom-action="locate" data-uid="${stop.uid}">${escapeHtml(stop.poi.name)}</button><div class="stop-meta">${escapeHtml(stop.poi.city)}</div></div>
+          <div class="stop-controls">
+            <button class="button small icon-only" data-custom-action="up" data-uid="${stop.uid}" ${index === 0 ? "disabled" : ""} aria-label="上移第${index + 1}站">↑</button>
+            <button class="button small icon-only" data-custom-action="down" data-uid="${stop.uid}" ${index === stops.length - 1 ? "disabled" : ""} aria-label="下移第${index + 1}站">↓</button>
+            <button class="button small icon-only danger" data-custom-action="remove" data-uid="${stop.uid}" aria-label="移除第${index + 1}站">×</button>
+          </div>
+        </article>`).join("") : `<div class="empty-state"><strong>从心动地点开始</strong>在景点详情或收藏列表中选择“加入路线”，这里就能按你的顺序连线。</div>`;
+    }
+
+    function renderCustomRoute() {
+      if (!map) return;
+      if (customOverlays.length) map.remove(customOverlays);
+      customOverlays = [];
+      const stops = state.routeStops.map((stop) => findPoi(stop.poiId)).filter(Boolean);
+      if (!stops.length) return;
+      if (stops.length > 1) {
+        const path = stops.map((poi) => {
+          const position = getPoiPosition(poi);
+          return [position.lng, position.lat];
+        });
+        customOverlays.push(new AMap.Polyline({
+          path,
+          strokeColor: "#ed7a2d",
+          strokeWeight: 4,
+          strokeOpacity: .88,
+          strokeStyle: "dashed",
+          strokeDasharray: [9, 8],
+          lineJoin: "round",
+          lineCap: "round",
+          zIndex: 50
+        }));
+      }
+      stops.forEach((poi, index) => {
+        const position = getPoiPosition(poi);
+        customOverlays.push(new AMap.Marker({
+          position: [position.lng, position.lat],
+          content: createOrderContent(index + 1, true),
+          anchor: "bottom-center",
+          offset: new AMap.Pixel(0, -12),
+          zIndex: 130
+        }));
+      });
+      map.add(customOverlays);
+    }
+
+    function moveCustomStop(uid, direction) {
+      const index = state.routeStops.findIndex((stop) => stop.uid === uid);
+      const next = index + direction;
+      if (index < 0 || next < 0 || next >= state.routeStops.length) return;
+      [state.routeStops[index], state.routeStops[next]] = [state.routeStops[next], state.routeStops[index]];
+      saveState();
+      renderCustomPanel();
+      renderCustomRoute();
+    }
+
+    function removeCustomStop(uid) {
+      state.routeStops = state.routeStops.filter((stop) => stop.uid !== uid);
+      saveState();
+      renderCustomPanel();
+      renderCustomRoute();
+    }
+
+    function setAddPointMode(enabled) {
+      addPointMode = enabled;
+      $("#addPointModeBtn").classList.toggle("active", enabled);
+      $("#addPointModeBtn").textContent = enabled ? "取消新增" : "点击地图新增";
+      $("#map").style.cursor = enabled ? "crosshair" : "";
+      if (enabled) {
+        closeMobileSidebar();
+        showToast("请在地图上点击一个位置，然后填写兴趣点信息");
+      }
+    }
+
+    function handleMapClick(event) {
+      if (!addPointMode) return;
+      setAddPointMode(false);
+      openPointEditor(null, { lng: event.lnglat.getLng(), lat: event.lnglat.getLat() });
+    }
+
+    function openPointEditor(poi = null, latlng = null) {
+      if (poi && poi.kind !== "custom") return;
+      $("#editorTitle").textContent = poi ? "编辑兴趣点" : "新增兴趣点";
+      $("#editorPoiId").value = poi?.id || "";
+      $("#editorName").value = poi?.name || "";
+      $("#editorCategory").value = poi?.category || "custom";
+      $("#editorCity").value = poi?.kind === "custom" && poi.city !== "自定义地点" ? poi.city : "";
+      $("#editorLat").value = Number(poi?.lat ?? latlng?.lat ?? 0).toFixed(6);
+      $("#editorLng").value = Number(poi?.lng ?? latlng?.lng ?? 0).toFixed(6);
+      $("#editorNote").value = poi?.kind === "custom" ? (poi.note || "") : "";
+      $("#pointEditorDialog").showModal();
+      setTimeout(() => $("#editorName").focus(), 50);
+    }
+
+    function savePointFromEditor(event) {
+      event.preventDefault();
+      const id = $("#editorPoiId").value;
+      const name = $("#editorName").value.trim();
+      const lat = Number($("#editorLat").value);
+      const lng = Number($("#editorLng").value);
+      if (!name || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        showToast("请填写有效的名称和坐标");
+        return;
+      }
+      const category = Object.keys(CATEGORIES).includes($("#editorCategory").value) ? $("#editorCategory").value : "custom";
+      const city = $("#editorCity").value.trim() || "自定义地点";
+      const note = $("#editorNote").value.trim();
+      let savedId = id;
+      if (id) {
+        const index = state.customPois.findIndex((poi) => poi.id === id);
+        if (index < 0) return;
+        state.customPois[index] = { ...state.customPois[index], name, lat, lng, category, city, note, summary: note || "由你添加的兴趣点。" };
+      } else {
+        savedId = newId("custom");
+        state.customPois.push({
+          id: savedId, name, lat, lng, category, city, province: "", kind: "custom", coordSystem: "gcj02", routes: [],
+          summary: note || "由你添加的兴趣点。", highlights: "自定义收藏地点，可继续补充旅行灵感。",
+          transport: "尚未规划，需自行核实。", note: note || "用户添加地点，信息需自行核实。"
+        });
+      }
+      saveState();
+      $("#pointEditorDialog").close();
+      renderAll();
+      showPoiDetail(savedId);
+      showToast(id ? "兴趣点已更新" : "兴趣点已新增");
+    }
+
+    function deleteCustomPoi(id) {
+      const poi = state.customPois.find((item) => item.id === id);
+      if (!poi) return;
+      if (!window.confirm(`删除“${poi.name}”？它也会从收藏和我的路线中移除。`)) return;
+      state.customPois = state.customPois.filter((item) => item.id !== id);
+      state.favorites = state.favorites.filter((item) => item !== id);
+      state.routeStops = state.routeStops.filter((stop) => stop.poiId !== id);
+      closePoiDetail();
+      saveState();
+      renderAll();
+      showToast("自定义兴趣点已删除");
+    }
+
+    function formatSearchAddress(poi) {
+      const address = typeof poi.address === "string" ? poi.address : "";
+      return [...new Set([poi.pname, poi.cityname, poi.adname, address].filter((part) => typeof part === "string" && part))].join(" · ");
+    }
+
+    function searchAmapPois(query) {
+      return new Promise((resolve, reject) => {
+        if (typeof AMap === "undefined") {
+          reject(new Error("高德地图未加载"));
+          return;
+        }
+        AMap.plugin("AMap.PlaceSearch", () => {
+          let service = null;
+          let timer = null;
+          try {
+            service = new AMap.PlaceSearch({ city: "", citylimit: false, pageSize: 6, pageIndex: 1, extensions: "base" });
+            timer = setTimeout(() => reject(new Error("搜索超时")), 12000);
+            service.search(query, (status, result) => {
+              clearTimeout(timer);
+              if (status === "no_data") {
+                resolve([]);
+                return;
+              }
+              if (status !== "complete") {
+                reject(new Error("高德搜索失败"));
+                return;
+              }
+              const results = (result.poiList?.pois || []).map((poi) => ({
+                name: poi.name || query,
+                address: formatSearchAddress(poi),
+                city: poi.cityname || poi.adname || poi.pname || "自定义地点",
+                province: poi.pname || "",
+                lat: Number(poi.location?.getLat?.() ?? poi.location?.lat),
+                lng: Number(poi.location?.getLng?.() ?? poi.location?.lng)
+              })).filter((result) => result.name && Number.isFinite(result.lat) && Number.isFinite(result.lng) && Math.abs(result.lat) <= 90 && Math.abs(result.lng) <= 180);
+              resolve(results);
+            });
+          } catch (error) {
+            if (timer) clearTimeout(timer);
+            reject(error);
+          }
+        });
+      });
+    }
+
+    function renderSearchResults(results, message = "") {
+      currentSearchResults = results;
+      const container = $("#searchResults");
+      const cards = results.map((result, index) => `
+        <article class="search-result">
+          <strong>${escapeHtml(result.name)}</strong>
+          <p>${escapeHtml(result.address || "未提供完整行政区信息")} · ${result.lat.toFixed(5)}, ${result.lng.toFixed(5)}</p>
+          <div class="search-result-actions"><button class="button small" data-search-action="preview" data-index="${index}">预览位置</button><button class="button small" data-search-action="add" data-index="${index}">加入地图</button><button class="button small primary" data-search-action="route" data-index="${index}">加入路线</button></div>
+        </article>`).join("");
+      container.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px"><strong style="font-size:12px">搜索新地点</strong><button class="text-button" data-search-action="close">关闭</button></div>
+        ${message ? `<div class="search-status">${escapeHtml(message)}</div>` : ""}${cards}
+        <div class="search-attribution">搜索结果由高德地图 POI 搜索提供。服务可能不可用；请核对位置，不要输入个人或敏感信息。</div>`;
+      container.hidden = false;
+    }
+
+    async function searchPlace(event) {
+      event.preventDefault();
+      const query = $("#searchInput").value.trim();
+      if (query.length < 2) {
+        renderSearchResults([], "请输入至少两个字符，再点击搜索。 ");
+        return;
+      }
+      const cacheKey = query.toLowerCase();
+      if (searchCache.has(cacheKey)) {
+        const cached = searchCache.get(cacheKey);
+        renderSearchResults(cached, cached.length ? "已使用本次打开页面时的缓存结果。" : "没有找到匹配地点，可换个名称或点击地图新增。 ");
+        return;
+      }
+      const button = $("#searchSubmit");
+      button.disabled = true;
+      button.textContent = "搜索中";
+      renderSearchResults([], "正在查询高德地名服务…");
+      try {
+        const results = await searchAmapPois(query);
+        searchCache.set(cacheKey, results);
+        renderSearchResults(results, results.length ? "请核对位置，再选择加入地图或路线。" : "没有找到匹配地点，可换个名称或点击地图新增。 ");
+      } catch (error) {
+        renderSearchResults([], "高德搜索暂时不可用。请检查网络、稍后再试，或使用“点击地图新增”。 ");
+      } finally {
+        setTimeout(() => { button.disabled = false; button.textContent = "地名搜索"; }, 1100);
+      }
+    }
+
+    function addSearchResult(index, mode) {
+      const result = currentSearchResults[index];
+      if (!result) return;
+      const id = newId("custom");
+      state.customPois.push({
+        id, name: result.name, city: result.city, province: result.province, lat: result.lat, lng: result.lng,
+        category: "custom", kind: "custom", coordSystem: "gcj02", routes: [], summary: `通过高德地名搜索添加：${result.address || result.name}`,
+        highlights: "自定义收藏地点，可继续补充旅行灵感。", transport: "尚未规划，需自行核实。", note: "位置来自高德POI搜索，请在实际出行前再次核实。"
+      });
+      if (mode === "route") state.routeStops.push({ uid: newId("stop"), poiId: id });
+      saveState();
+      $("#searchResults").hidden = true;
+      renderAll();
+      locatePoi(id);
+      showToast(mode === "route" ? "新地点已加入地图和我的路线" : "新地点已加入地图");
+    }
+
+    function bindSearchEvents() {
+      $("#searchForm").addEventListener("submit", searchPlace);
+      $("#searchResults").addEventListener("click", (event) => {
+        const target = event.target.closest("[data-search-action]");
+        if (!target) return;
+        const action = target.dataset.searchAction;
+        const index = Number(target.dataset.index);
+        if (action === "close") $("#searchResults").hidden = true;
+        if (action === "preview" && currentSearchResults[index] && map) {
+          const result = currentSearchResults[index];
+          map.setZoomAndCenter(10, [result.lng, result.lat]);
+        }
+        if (action === "add" || action === "route") addSearchResult(index, action);
+      });
+    }
+
+    function buildRouteText() {
+      const stops = state.routeStops.map((stop) => findPoi(stop.poiId)).filter(Boolean);
+      if (!stops.length) return "";
+      const lines = stops.map((poi, index) => `${index + 1}. ${poi.name}（${poi.city}）`);
+      return `我的东北旅行灵感路线\n${lines.join("\n")}\n\n仅按兴趣连线，未考虑真实交通、时间、开放情况或费用。`;
+    }
+
+    function copyRouteText() {
+      const text = buildRouteText();
+      if (!text) { showToast("我的路线还是空的，请先加入地点"); return; }
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (error) {
+        copied = false;
+      }
+      textarea.remove();
+      if (copied) showToast("文字行程已复制");
+      else window.prompt("请手动复制下面的行程", text);
+    }
+
+    function exportData() {
+      const payload = {
+        app: "东北旅行灵感地图",
+        version: CONFIG.exportVersion,
+        exportedAt: new Date().toISOString(),
+        data: { favorites: state.favorites, customPois: state.customPois, routeStops: state.routeStops, selectedRoute: state.selectedRoute }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+      link.href = url;
+      link.download = `东北旅行灵感路线-${date}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("备份文件已导出");
+    }
+
+    async function importData(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        if (file.size > 2 * 1024 * 1024) throw new Error("文件过大");
+        const payload = JSON.parse(await file.text());
+        const imported = normalizeState(payload, true);
+        if (!window.confirm("导入将替换当前浏览器中的收藏、自定义点和路线。建议先导出当前备份，是否继续？")) return;
+        state = imported;
+        saveState();
+        closePoiDetail();
+        renderAll();
+        setTab("custom");
+        showToast("备份已成功导入");
+      } catch (error) {
+        showToast(`导入失败：${error.message || "文件格式无效"}`);
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function bindCustomEvents() {
+      $("#addPointModeBtn").addEventListener("click", () => setAddPointMode(!addPointMode));
+      $("#pointEditorForm").addEventListener("submit", savePointFromEditor);
+      $("#customStopList").addEventListener("click", (event) => {
+        const target = event.target.closest("[data-custom-action]");
+        if (!target) return;
+        const uid = target.dataset.uid;
+        const stop = state.routeStops.find((item) => item.uid === uid);
+        if (!stop) return;
+        const action = target.dataset.customAction;
+        if (action === "locate") locatePoi(stop.poiId);
+        if (action === "up") moveCustomStop(uid, -1);
+        if (action === "down") moveCustomStop(uid, 1);
+        if (action === "remove") removeCustomStop(uid);
+      });
+      $("#clearRouteBtn").addEventListener("click", () => {
+        if (!state.routeStops.length) { showToast("我的路线已经是空的"); return; }
+        if (!window.confirm("确定清空我的路线吗？收藏和自定义兴趣点会保留。")) return;
+        state.routeStops = [];
+        saveState();
+        renderCustomPanel();
+        renderCustomRoute();
+        showToast("我的路线已清空");
+      });
+      $("#copyRouteBtn").addEventListener("click", copyRouteText);
+      $("#exportBtn").addEventListener("click", exportData);
+      $("#importBtn").addEventListener("click", () => { $("#importFile").value = ""; $("#importFile").click(); });
+      $("#importFile").addEventListener("change", importData);
+    }
+
+    function populateCategories() {
+      const options = Object.entries(CATEGORIES).map(([id, category]) => `<option value="${id}">${category.label}</option>`).join("");
+      $("#categoryFilter").insertAdjacentHTML("beforeend", options);
+      $("#editorCategory").innerHTML = options;
+    }
+
+    async function init() {
+      populateCategories();
+      bindCoreEvents();
+      bindSearchEvents();
+      bindCustomEvents();
+      loadState();
+      renderAll();
+      updateNetworkState();
+      await prepareCoordinates();
+      initMap();
+      renderAll();
+      if (state.selectedRoute) fitSelectedRoute();
+      else fitAllPoints();
+    }
+
+    init();
+  </script>
+</body>
+</html>
