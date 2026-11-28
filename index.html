@@ -70,7 +70,7 @@
       background: var(--panel); border-right: 1px solid var(--line);
       z-index: 900;
     }
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); }
     .tab-button {
       border: 0; border-bottom: 3px solid transparent;
       background: white; padding: 14px 4px 11px;
@@ -345,6 +345,50 @@
     .map-zoom button { width: 34px; height: 34px; border: 0; background: white; font-size: 20px; }
     .map-zoom button + button { border-top: 1px solid var(--line); }
     .map-zoom button:hover { background: #f2f7fc; }
+    .transport-subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 15px; padding: 4px; border-radius: 11px; background: #eef4f8; }
+    .transport-subtabs button { border: 0; border-radius: 8px; padding: 8px 4px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .transport-subtabs button.active { color: var(--blue); background: white; box-shadow: 0 2px 8px rgba(29,66,96,.08); }
+    .transport-form-card { padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: #f8fbfd; }
+    .transport-endpoints { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 7px; align-items: end; }
+    .transport-endpoints .field { min-width: 0; margin-bottom: 0; }
+    .transport-endpoints .button { margin-bottom: 1px; padding: 9px 0; }
+    .transport-form-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+    .transport-status { margin: 11px 0; padding: 10px 11px; border-radius: 10px; background: #eef6ff; color: #45637c; font-size: 12px; line-height: 1.65; }
+    .transport-status.error { color: #8b3f3f; background: #fff0f0; }
+    .transport-result { margin-top: 12px; padding: 13px; border: 1px solid #cfe4e2; border-radius: 12px; background: #f3fbfa; }
+    .transport-result-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 1.6; }
+    .transport-result p { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .transport-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 11px 0 0; }
+    .transport-metrics div { min-width: 0; padding: 8px; border-radius: 9px; background: white; }
+    .transport-metrics dt { color: var(--muted); font-size: 10px; }
+    .transport-metrics dd { margin: 4px 0 0; color: #245b5a; font-size: 12px; font-weight: 800; line-height: 1.5; }
+    .transport-route-panel { max-height: 360px; margin-top: 10px; overflow-y: auto; border-radius: 10px; background: white; font-size: 12px; }
+    .transport-route-panel:empty { display: none; }
+    .transport-manual-fields { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cddde7; }
+    .transport-manual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+    .transport-manual-grid label { color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .transport-manual-grid .input { margin-top: 3px; padding: 7px 8px; font-size: 11px; }
+    .transport-sync-box { display: grid; gap: 9px; margin-bottom: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #f8fbfd; }
+    .transport-sync-state { color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .transport-sync-state.warning { color: #9a5e23; }
+    .transport-summary { display: grid; gap: 4px; margin: 10px 0 13px; padding: 11px; border-radius: 11px; background: #eef6f5; color: #456765; font-size: 11px; line-height: 1.55; }
+    .transport-summary strong { color: #285a57; font-size: 13px; }
+    .transport-summary small { margin-top: 4px; color: var(--muted); }
+    .transport-plan-list { display: grid; gap: 10px; }
+    .transport-plan-card { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .transport-plan-head { display: flex; align-items: flex-start; gap: 9px; }
+    .transport-leg-number { width: 25px; height: 25px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 8px; background: #e4f2f0; color: #26716b; font-size: 11px; font-weight: 800; }
+    .transport-plan-head strong { font-size: 12px; line-height: 1.55; }
+    .transport-plan-head p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+    .transport-plan-metrics { display: flex; gap: 12px; margin: 9px 0; color: #355d6b; font-size: 11px; }
+    .transport-plan-controls { display: grid; grid-template-columns: 1fr auto 31px; gap: 6px; align-items: center; }
+    .transport-plan-controls .select { min-width: 0; padding: 7px; font-size: 11px; }
+    .transport-plan-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    .transport-guide-list { display: grid; gap: 9px; }
+    .transport-guide-card { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #f9fbfd; }
+    .transport-guide-card strong { font-size: 13px; }
+    .transport-guide-card p { margin: 6px 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .transport-endpoint-marker { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #258b83; color: white; border: 2px solid white; box-shadow: 0 2px 8px rgba(20,47,70,.3); font-size: 11px; font-weight: 800; }
     @media (max-width: 900px) {
       .sidebar { width: 330px; flex-basis: 330px; }
       .map-search { width: min(360px, calc(100% - 160px)); }
@@ -404,6 +448,7 @@
     <aside id="sidebar" class="sidebar" aria-label="旅行规划面板">
       <nav class="tabs" role="tablist" aria-label="功能切换">
         <button class="tab-button active" data-tab="routes" role="tab" aria-selected="true">预设路线</button>
+        <button class="tab-button" data-tab="transport" role="tab" aria-selected="false">交通规划</button>
         <button class="tab-button" data-tab="pois" role="tab" aria-selected="false">全部景点</button>
         <button class="tab-button" data-tab="favorites" role="tab" aria-selected="false">收藏</button>
         <button class="tab-button" data-tab="custom" role="tab" aria-selected="false">我的路线</button>
@@ -414,6 +459,44 @@
           <button id="overviewBtn" class="button full">查看全部兴趣点</button>
           <div id="routeDetail" hidden></div>
           <div id="routeList" class="route-list"></div>
+        </section>
+        <section id="panel-transport" class="panel" role="tabpanel" hidden>
+          <div class="panel-heading"><div><h2>交通规划</h2><p>真实地图路线与人工班次分开记录。</p></div><span id="transportPlanCount" class="count-badge">0段</span></div>
+          <div class="transport-subtabs" role="tablist" aria-label="交通规划视图">
+            <button class="active" data-transport-view="quick" role="tab">快速查询</button>
+            <button data-transport-view="plans" role="tab">按我的路线</button>
+            <button data-transport-view="guide" role="tab">方式速览</button>
+          </div>
+          <div id="transport-view-quick">
+            <form id="transportForm" class="transport-form-card">
+              <div class="transport-endpoints">
+                <div class="field"><label for="transportOrigin">起点</label><select id="transportOrigin" class="select"></select></div>
+                <button id="transportSwapBtn" class="button" type="button" aria-label="交换起点与终点">⇄</button>
+                <div class="field"><label for="transportDestination">终点</label><select id="transportDestination" class="select"></select></div>
+              </div>
+              <div class="field" style="margin-top:12px"><label for="transportMode">出行方式</label><select id="transportMode" class="select"><option value="driving">驾车／包车参考</option><option value="transfer">公交／地铁</option><option value="walking">步行</option><option value="riding">骑行</option><option value="flight" selected>飞机（人工班次）</option><option value="train">火车（人工班次）</option><option value="coach">客运（人工班次）</option></select></div>
+              <div id="transportManualFields" class="transport-manual-fields">
+                <div class="field"><label for="transportServiceNo">航班／车次／客运班次</label><input id="transportServiceNo" class="input" maxlength="100" placeholder="人工填写，不查询实时班次"></div>
+                <div class="two-fields"><div class="field"><label for="transportDeparture">出发时间</label><input id="transportDeparture" class="input" type="datetime-local"></div><div class="field"><label for="transportArrival">到达时间</label><input id="transportArrival" class="input" type="datetime-local"></div></div>
+                <div class="field"><label for="transportNotes">备注</label><textarea id="transportNotes" class="textarea" maxlength="800" placeholder="车站、航站楼、接驳或其他待确认事项"></textarea></div>
+              </div>
+              <div class="transport-form-actions"><button id="transportQueryBtn" class="button primary" type="submit">保存人工交通段</button><button id="transportSaveQuickBtn" class="button orange" type="button" hidden>加入交通清单</button><button id="transportClearMapBtn" class="button" type="button">清除交通路线</button><button id="transportOpenPlansBtn" class="button" type="button">查看交通清单</button></div>
+            </form>
+            <div id="transportStatus" class="transport-status" role="status" hidden></div>
+            <div id="transportResult" class="transport-result" hidden></div>
+            <div id="transportRoutePanel" class="transport-route-panel"></div>
+          </div>
+          <div id="transport-view-plans" hidden>
+            <div class="transport-sync-box"><button id="transportSyncBtn" class="button primary full">同步“我的路线”相邻站点</button><div id="transportRouteSyncState" class="transport-sync-state"></div><div class="notice-card">重新同步会替换交通清单，但不会修改原路线。路线之后有变化时，只提醒，不自动改写交通。</div></div>
+            <div id="transportPlanSummary" class="transport-summary"></div>
+            <div id="transportPlanList" class="transport-plan-list"></div>
+            <div class="custom-actions"><button id="transportCopyBtn" class="button wide">复制交通清单</button><button id="transportClearPlansBtn" class="button danger wide">清空交通清单</button></div>
+            <p class="share-note">交通数据会随现有本地状态和JSON备份一起保存。旧备份没有交通字段时也可继续导入。</p>
+          </div>
+          <div id="transport-view-guide" hidden>
+            <div id="transportGuide" class="transport-guide-list"></div>
+            <div class="notice-card" style="margin-top:12px">距离和耗时以高德当次返回为准；人工班次不是实时信息。所有结果都不包含等候、候车、游览或额外接驳。</div>
+          </div>
         </section>
         <section id="panel-pois" class="panel" role="tabpanel" hidden>
           <div class="panel-heading"><div><h2>全部景点</h2><p>放大地图，可看到同一城市更多标记。</p></div><span id="poiCount" class="count-badge"></span></div>
@@ -504,7 +587,8 @@
       <h3>1. 看十条预设路线</h3><p>在“预设路线”中选择A—J任意方案。编号表示参考顺序，蓝色连线只是示意，不是道路导航。</p>
       <h3>2. 收藏与新增地点</h3><p>点击景点标记可查看详情并收藏。也能搜索新地名，或点击“点击地图新增”后选择任意位置。搜索由用户主动提交，请勿输入个人或敏感信息。</p>
       <h3>3. 连成自己的想法</h3><p>把地点加入“我的路线”，再调整顺序。橙色虚线不考虑真实交通、时间、开放情况或费用，同一地点可重复加入。</p>
-      <h3>4. 保存与分享</h3><p>数据自动保存在当前浏览器。换电脑或发给朋友时，请导出JSON备份，再由对方导入；也可以直接复制文字行程。</p>
+      <h3>4. 规划交通</h3><p>在“交通规划”中可独立查询两地，或同步“我的路线”逐段安排。驾车、公交、步行和骑行使用高德真实路线；飞机、火车和客运只记录你填写的班次与时间，不提供实时票价或余票。</p>
+      <h3>5. 保存与分享</h3><p>数据自动保存在当前浏览器。换电脑或发给朋友时，请导出JSON备份，再由对方导入；也可以分别复制文字行程和交通清单。</p>
       <h3>需要注意</h3><p>本地图使用高德地图 JS API 2.0，需要联网加载国内底图和POI搜索。服务异常时仍可查看路线文字，并可点击地图手动新增。预设兴趣点已按高德POI及实际地图复核，景区、村落等区域型地点采用代表点，仍不用于精确导航；冬季开放、天气与交通仍需另行核实。</p>
       <p>地图与搜索服务由 <a href="https://lbs.amap.com/api/javascript-api-v2/summary" target="_blank" rel="noopener">高德地图 JS API</a> 提供，请保留地图内的官方标识与版权信息。</p>
     </div>
@@ -519,6 +603,7 @@
   <script src="https://webapi.amap.com/maps?v=2.0&key=7ed5164df6ec6307317bd32df288e6de"></script>
   <script src="poi-details.js"></script>
   <script src="poi-images.js"></script>
+  <script src="transport.js"></script>
   <script>
     "use strict";
 
@@ -1494,7 +1579,7 @@
     let toastTimer = null;
 
     function createDefaultState() {
-      return { favorites: [], customPois: [], routeStops: [], selectedRoute: null };
+      return { favorites: [], customPois: [], routeStops: [], selectedRoute: null, transportPlans: [], transportRouteSignature: "" };
     }
 
     function escapeHtml(value) {
@@ -1783,6 +1868,7 @@
       renderMarkers();
       renderPresetRoute();
       renderCustomRoute();
+      if (typeof renderTransportState === "function") renderTransportState();
       if (currentDetailId && !$("#detailDrawer").hidden) showPoiDetail(currentDetailId, false);
     }
 
@@ -1793,9 +1879,10 @@
         button.classList.toggle("active", active);
         button.setAttribute("aria-selected", String(active));
       });
-      ["routes", "pois", "favorites", "custom"].forEach((name) => {
+      ["routes", "transport", "pois", "favorites", "custom"].forEach((name) => {
         $(`#panel-${name}`).hidden = name !== tab;
       });
+      if (tab === "transport" && typeof renderTransportState === "function") renderTransportState();
       if (window.innerWidth <= 700) openMobileSidebar();
     }
 
@@ -2140,11 +2227,14 @@
         usedStopIds.add(uid);
         return { uid, poiId: stop.poiId };
       });
+      const transportState = typeof normalizeTransportState === "function" ? normalizeTransportState(source) : { plans: [], routeSignature: "" };
       return {
         favorites,
         customPois,
         routeStops,
-        selectedRoute: findRoute(source.selectedRoute) ? source.selectedRoute : null
+        selectedRoute: findRoute(source.selectedRoute) ? source.selectedRoute : null,
+        transportPlans: transportState.plans,
+        transportRouteSignature: transportState.routeSignature
       };
     }
 
@@ -2487,7 +2577,7 @@
         app: "东北旅行灵感地图",
         version: CONFIG.exportVersion,
         exportedAt: new Date().toISOString(),
-        data: { favorites: state.favorites, customPois: state.customPois, routeStops: state.routeStops, selectedRoute: state.selectedRoute }
+        data: { favorites: state.favorites, customPois: state.customPois, routeStops: state.routeStops, selectedRoute: state.selectedRoute, transportPlans: state.transportPlans, transportRouteSignature: state.transportRouteSignature }
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -2565,6 +2655,7 @@
       bindSearchEvents();
       bindCustomEvents();
       loadState();
+      if (typeof initTransport === "function") initTransport();
       renderAll();
       updateNetworkState();
       await prepareCoordinates();
